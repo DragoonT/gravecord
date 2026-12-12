@@ -8563,6 +8563,7 @@ impl Root {
             }
             None => content,
         };
+        let content = self.finish_emoji_codes(content);
         // FakeNitro's "Hold on!": a fake emoji or sticker sent without the embed permission of the channel asks
         // first (`plugin_hooks/fake_nitro.rs`). The typed text goes back to the box until the answer.
         if let Some(channel) = self.channel
