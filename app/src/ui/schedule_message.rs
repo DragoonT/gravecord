@@ -4,8 +4,7 @@
 //! 138399). The rules, the store and the draft are `dc_state::scheduled_message`. Measured in
 //! `design/dom/modals/schedule-message-*` and `design/dom/channel/schedule-set-darker-cozy.json`.
 //!
-//! Not built: the rows of the inbox's Scheduled list and their four buttons (module 713024 has no capture of a
-//! populated list), the upsell modal that a create over the limit opens (module 853861) and the first-use coachmark.
+//! The Scheduled list and its actions are rendered in inbox.rs (module 713024).
 
 use super::guild_events::{field_label, pickers, schedule as times};
 use super::modal::{self, Tone};
@@ -97,8 +96,16 @@ struct Pending {
     poll: bool,
 }
 
+pub(super) struct ScheduledEdit {
+    pub id: Id,
+    pub field: Entity<Editor>,
+    saving: bool,
+    _events: Subscription,
+}
+
 #[derive(Default)]
 pub(super) struct State {
+    pub edit: Option<ScheduledEdit>,
     pub modal: Option<Modal>,
     /// The "Schedule Message" row's submenu in the "+" menu is open.
     pub submenu: bool,
@@ -992,6 +999,20 @@ impl Root {
                 }
             }
             key if key.starts_with(UPDATE_KEY) => {
+                let answered = key[UPDATE_KEY.len()..].parse::<Id>().ok();
+                if let Some(edit) = self
+                    .schedule
+                    .edit
+                    .as_mut()
+                    .filter(|edit| Some(edit.id) == answered && edit.saving)
+                {
+                    if body["ok"] == true {
+                        self.schedule.edit = None;
+                    } else {
+                        edit.saving = false;
+                        edit.field.update(cx, |field, _| field.set_disabled(false));
+                    }
+                }
                 if body["ok"].as_bool() == Some(true) {
                     if let Some(updated) =
                         scheduled::ScheduledMessageSend::from_value(&body["body"])
@@ -1003,7 +1024,7 @@ impl Root {
                         .modal
                         .as_ref()
                         .and_then(|modal| modal.editing_id)
-                        .is_some()
+                        .is_some_and(|id| Some(id) == answered)
                     {
                         self.schedule.modal = None;
                     }
@@ -1045,6 +1066,61 @@ impl Root {
             method: reqwest::Method::DELETE,
             route: format!("/users/@me/scheduled-messages/{id}"),
             body: None,
+        });
+        cx.notify();
+    }
+
+    pub(super) fn edit_scheduled_text(
+        &mut self,
+        id: Id,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use gpui::Focusable;
+        if self.schedule.edit.as_ref().is_some_and(|edit| edit.saving) {
+            return;
+        }
+        let field = cx.new(|cx| {
+            let mut editor = Editor::new(editor_style(), cx);
+            editor.set_text(text);
+            editor.set_keeps_text(true);
+            editor.set_reports_all_edits(true);
+            editor
+        });
+        let original = text.to_owned();
+        let events = cx.subscribe(&field, move |this, _, event: &EditorEvent, cx| {
+            let Some(edit) = this
+                .schedule
+                .edit
+                .as_mut()
+                .filter(|e| e.id == id && !e.saving)
+            else {
+                return;
+            };
+            match event {
+                EditorEvent::Submit(text) if text == &original => {
+                    this.schedule.edit = None;
+                    cx.notify();
+                }
+                EditorEvent::Submit(text) if !text.trim().is_empty() => {
+                    edit.saving = true;
+                    edit.field.update(cx, |field, _| field.set_disabled(true));
+                    this.update_scheduled_message(id, None, Some(text), cx);
+                }
+                EditorEvent::Cancel => {
+                    this.schedule.edit = None;
+                    cx.notify();
+                }
+                _ => {}
+            }
+        });
+        window.focus(&field.read(cx).focus_handle(cx), cx);
+        self.schedule.edit = Some(ScheduledEdit {
+            id,
+            field,
+            saving: false,
+            _events: events,
         });
         cx.notify();
     }
@@ -1284,6 +1360,7 @@ impl Root {
             .filter(|modal| modal.open == Some(Field::Time))
             .map(|modal| modal.time.clone())
             .into_iter()
+            .chain(self.schedule.edit.as_ref().map(|edit| edit.field.clone()))
             .collect()
     }
 }
@@ -1339,6 +1416,8 @@ mod limit_tests {
 
     #[test]
     fn update_scheduled_payload_omits_absent_fields_and_keys_match_23395() {
+        let content_only = super::update_scheduled_payload(None, Some("updated"));
+        assert_eq!(content_only, serde_json::json!({"content": "updated"}));
         let ts_only = super::update_scheduled_payload(Some("2026-11-22T12:00:00Z"), None);
         assert_eq!(
             ts_only,

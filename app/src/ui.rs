@@ -19897,7 +19897,9 @@ impl Render for Root {
                     return;
                 }
                 if event.keystroke.key == "escape" && this.inbox.is_some() {
-                    this.inbox = None;
+                    if this.schedule.edit.take().is_none() {
+                        this.inbox = None;
+                    }
                     cx.notify();
                     cx.stop_propagation();
                     return;
