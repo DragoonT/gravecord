@@ -274,7 +274,7 @@ impl Root {
                     .line_height(px(20.))
                     .overflow_hidden()
                     .whitespace_nowrap()
-                    .child(choice.label);
+                    .child(crate::emoji_font::name(choice.label));
                 let nick = choice.nick.filter(|nick| !nick.is_empty()).map(|nick| {
                     text(nick, 12., 16., 400., "--text-subtle")
                         .overflow_hidden()

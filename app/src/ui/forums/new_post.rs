@@ -1511,7 +1511,7 @@ impl Root {
                     .whitespace_nowrap()
                     .overflow_hidden()
                     .text_ellipsis()
-                    .child(tag.name.clone()),
+                    .child(crate::emoji_font::name(tag.name.clone())),
             )
             .when(inert, |chip| chip.opacity(0.5))
             .on_mouse_up(
@@ -1629,7 +1629,7 @@ impl Root {
                         .whitespace_nowrap()
                         .overflow_hidden()
                         .text_ellipsis()
-                        .child(tag.name.clone()),
+                        .child(crate::emoji_font::name(tag.name.clone())),
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if selected || !full {

@@ -2323,7 +2323,7 @@ impl Root {
                             .truncate()
                             .text_color(color("--interactive-text-default"))
                             .when(unread, |this| this.text_color(color("--text-strong")))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     // `renderName` of module 320264: the mention badge comes right after the name, before the
                     // username, voice states or category.

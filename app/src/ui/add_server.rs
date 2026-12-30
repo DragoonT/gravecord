@@ -1596,7 +1596,7 @@ impl Root {
                                                     .min_w_0()
                                                     .text_size(px(12.))
                                                     .text_color(color("--text-default"))
-                                                    .child(role.name.clone()),
+                                                    .child(crate::emoji_font::name(role.name.clone())),
                                             )
                                     }),
                                 )),

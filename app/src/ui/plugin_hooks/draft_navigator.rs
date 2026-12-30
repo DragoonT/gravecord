@@ -303,7 +303,7 @@ impl Root {
                                             .text_size(px(14.))
                                             .font_weight(FontWeight(600.))
                                             .text_color(color("--text-strong"))
-                                            .child(entry.name.clone()),
+                                            .child(crate::emoji_font::name(entry.name.clone())),
                                     )
                                     .child(
                                         div()

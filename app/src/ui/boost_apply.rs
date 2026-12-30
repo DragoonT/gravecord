@@ -509,7 +509,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(guild.name.clone()),
+                            .child(crate::emoji_font::name(guild.name.clone())),
                     )
                     // `tierInfo__zrNpV`; `k` adds module 61780's double chevron (`levelUpIcon__zrNpV`, 16px with 4px
                     // each side, or `levelDownIcon__zrNpV`) and the new level when it differs.
@@ -677,7 +677,7 @@ impl Root {
                                                 .font_weight(FontWeight(500.))
                                                 .text_color(color("--text-strong"))
                                                 .truncate()
-                                                .child(name),
+                                                .child(crate::emoji_font::name(name)),
                                         )
                                         .child(
                                             div()

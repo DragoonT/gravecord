@@ -308,7 +308,7 @@ impl Root {
                                 .line_height(px(16.))
                                 .font_weight(FontWeight(400.))
                                 .text_color(strong)
-                                .child(role_name.clone()),
+                                .child(crate::emoji_font::name(role_name.clone())),
                         )
                         // `.roleIcon_xL50-d`: 12px, 4px after the name.
                         .children(role_icon.map(|art| div().flex_none().ml(px(4.)).child(art)))

@@ -164,7 +164,7 @@ impl Root {
                         .children(picture.map(|picture| img(picture).size_full().rounded_full())),
                 )
             })
-            .child(name)
+            .child(crate::emoji_font::name(name))
             // `openUserProfile`: the full profile.
             .on_click(
                 cx.listener(move |this, _, window, cx| this.open_full_profile(id, window, cx)),

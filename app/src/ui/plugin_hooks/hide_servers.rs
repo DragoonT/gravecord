@@ -269,7 +269,7 @@ impl Root {
                                     .text_size(px(14.))
                                     .font_weight(FontWeight(500.))
                                     .text_color(color("--text-strong"))
-                                    .child(guild.name.clone()),
+                                    .child(crate::emoji_font::name(guild.name.clone())),
                             ),
                     )
                     .child(

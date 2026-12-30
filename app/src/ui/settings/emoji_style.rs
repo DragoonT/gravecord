@@ -4,7 +4,7 @@
 
 use super::model::Node;
 use super::render;
-use crate::ui::emoji_sets::{self, EmojiSet};
+use crate::ui::emoji_sets::{self, Style};
 use crate::ui::{Root, color};
 use gpui::{
     AnyElement, Context, FontWeight, IntoElement, SharedString, Window, div, img, prelude::*, px,
@@ -24,7 +24,7 @@ static CATEGORY: Node = Node::Category {
     split: false,
     gap: 8.0,
     description: &[(
-        "Changes how emoji look on this computer only. Your messages still send the plain emoji, so other people see their own style.",
+        "Changes how emoji look on this computer only. Your messages still send the plain emoji, so other people see their own style. Every style but the default also changes the emoji in names, such as channel names.",
         false,
     )],
     children: &[Node::Custom {
@@ -86,7 +86,6 @@ impl Root {
         let in_view = self.tip_anchors.borrow().get(PLACE).is_some_and(|rows| {
             rows.top() < window.viewport_size().height && rows.bottom() > px(0.)
         });
-        let sets = std::iter::once(None).chain(emoji_sets::SETS.iter().map(Some));
         Some(
             div()
                 .relative()
@@ -94,7 +93,7 @@ impl Root {
                 .flex()
                 .flex_col()
                 .gap(px(8.))
-                .children(sets.map(|set| self.emoji_style_row(set, in_view, cx)))
+                .children(Style::all().map(|style| self.emoji_style_row(style, in_view, cx)))
                 .when(emoji_sets::theme_has_emoji(), |this| {
                     this.child(
                         div()
@@ -112,18 +111,20 @@ impl Root {
 
     fn emoji_style_row(
         &self,
-        set: Option<&'static EmojiSet>,
+        style: Style,
         in_view: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let id = SharedString::from(format!(
-            "emoji-style-{}",
-            set.map_or("discord", |set| set.id)
-        ));
-        let selected = emoji_sets::chosen() == set;
+        let id = SharedString::from(format!("emoji-style-{}", style.id()));
+        let selected = emoji_sets::chosen() == style;
+        let name = match style {
+            Style::Discord => "Discord",
+            Style::DiscordInNames => dc_intl::tr("Discord, in names too"),
+            Style::Set(set) => set.name,
+        };
         let mut samples = Vec::with_capacity(SAMPLES.len());
         for text in SAMPLES {
-            let picture = emoji_sets::sample(set, text).and_then(|(key, url)| {
+            let picture = emoji_sets::sample(style.set(), text).and_then(|(key, url)| {
                 let picture = self.images.get(&key).cloned();
                 if picture.is_none() && in_view {
                     self.want_image(key, url, cx);
@@ -146,7 +147,7 @@ impl Root {
             .min_h(px(32.))
             .cursor_pointer()
             .on_click(cx.listener(move |_, _, _, cx| {
-                emoji_sets::choose(set);
+                emoji_sets::choose(style);
                 cx.notify();
             }))
             .child(render::row_radio_dot(selected, id))
@@ -160,8 +161,8 @@ impl Root {
                     .text_size(px(16.))
                     .line_height(px(20.))
                     .text_color(color("--text-default"))
-                    .child(set.map_or("Discord", |set| set.name))
-                    .when(set.is_none(), |this| {
+                    .child(name)
+                    .when(style == Style::Discord, |this| {
                         this.child(
                             div()
                                 .text_size(px(14.))
@@ -197,9 +198,9 @@ mod tests {
 
     #[test]
     fn every_set_has_its_samples() {
-        for set in std::iter::once(None).chain(emoji_sets::SETS.iter().map(Some)) {
+        for style in Style::all() {
             for text in SAMPLES {
-                let (key, url) = emoji_sets::sample(set, text).unwrap();
+                let (key, url) = emoji_sets::sample(style.set(), text).unwrap();
                 assert!(
                     key.ends_with(text) && url.starts_with("https://"),
                     "{key} {url}"

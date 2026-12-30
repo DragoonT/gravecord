@@ -125,7 +125,7 @@ impl Root {
                             .font_weight(FontWeight(700.))
                             .text_color(color("--white"))
                             .truncate()
-                            .child(modal.guild_name.clone()),
+                            .child(crate::emoji_font::name(modal.guild_name.clone())),
                     )
                     .child(
                         div()

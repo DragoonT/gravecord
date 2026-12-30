@@ -547,7 +547,7 @@ impl Root {
                             .line_height(px(16.))
                             .font_weight(gpui::FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(item.name.clone()),
+                            .child(crate::emoji_font::name(item.name.clone())),
                     ),
             );
         }

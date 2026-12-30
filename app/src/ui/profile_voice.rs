@@ -240,7 +240,7 @@ impl Root {
                             .text_size(px(14.))
                             .font_weight(FontWeight(600.))
                             .text_color(strong)
-                            .child(channel.name.clone()),
+                            .child(crate::emoji_font::name(channel.name.clone())),
                     ),
             )
             .when(!streaming || activity_tab, |details| {

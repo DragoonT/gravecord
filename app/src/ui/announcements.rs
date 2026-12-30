@@ -487,7 +487,7 @@ impl Root {
                                 .text_size(px(16.))
                                 .line_height(px(20.))
                                 .text_color(color("--text-default"))
-                                .child(name),
+                                .child(crate::emoji_font::name(name)),
                         )
                         .child(
                             div()

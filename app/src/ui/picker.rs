@@ -2531,7 +2531,7 @@ impl Root {
                                     .text_color(color("--text-subtle"))
                                     .child(self.picker_guild_icon(guild.id, &guild.name, 14.))
                                     .child(
-                                        div().min_w(px(0.)).truncate().child(guild.name.clone()),
+                                        div().min_w(px(0.)).truncate().child(crate::emoji_font::name(guild.name.clone())),
                                     ),
                             )
                             .into_any_element()

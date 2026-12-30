@@ -180,7 +180,7 @@ impl Root {
                             .line_height(px(14.))
                             .font_weight(FontWeight(500.))
                             .text_color(default)
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     ),
             );
         }

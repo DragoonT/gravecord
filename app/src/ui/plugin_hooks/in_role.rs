@@ -141,7 +141,7 @@ impl Root {
                     .text_size(px(15.))
                     .font_weight(FontWeight(600.))
                     .text_color(color("--text-strong"))
-                    .child(role_name),
+                    .child(crate::emoji_font::name(role_name)),
             )
             .child(
                 div()
@@ -223,7 +223,7 @@ impl Root {
                                         .text_size(px(14.))
                                         .font_weight(FontWeight(500.))
                                         .text_color(color("--text-default"))
-                                        .child(nick),
+                                        .child(crate::emoji_font::name(nick)),
                                 )
                                 .child(
                                     div()

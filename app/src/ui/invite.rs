@@ -672,7 +672,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-default"))
-                            .child(user.display_name().to_owned()),
+                            .child(crate::emoji_font::name(user.display_name().to_owned())),
                     )
                     .child(
                         div()
@@ -923,7 +923,7 @@ impl Root {
                                 .text_size(px(14.))
                                 .line_height(px(18.))
                                 .text_color(color("--control-secondary-text-default"))
-                                .child(self.invite_role_name(role)),
+                                .child(crate::emoji_font::name(self.invite_role_name(role))),
                         )
                         .child(
                             div()
@@ -1246,7 +1246,7 @@ impl Root {
                                         .text_size(px(16.))
                                         .line_height(px(20.))
                                         .text_color(color("--text-strong"))
-                                        .child(self.invite_role_name(role)),
+                                        .child(crate::emoji_font::name(self.invite_role_name(role))),
                                 )
                                 .child(
                                     div()
@@ -1765,7 +1765,7 @@ impl Root {
                         .items_center()
                         .gap(px(4.))
                         .child(icon("voice_channel", 16., "--text-subtle"))
-                        .child(div().min_w_0().child(channel_name)),
+                        .child(div().min_w_0().child(crate::emoji_font::name(channel_name))),
                 )
                 .child(
                     div()
@@ -1780,14 +1780,14 @@ impl Root {
                 .items_center()
                 .gap(px(4.))
                 .child(icon("voice_channel", 16., "--text-subtle"))
-                .child(div().min_w_0().child(channel_name))
+                .child(div().min_w_0().child(crate::emoji_font::name(channel_name)))
                 .into_any_element(),
             InviteTarget::Stage => div()
                 .flex()
                 .items_center()
                 .gap(px(4.))
                 .child(icon("stage_channel", 16., "--text-subtle"))
-                .child(div().min_w_0().child(channel_name))
+                .child(div().min_w_0().child(crate::emoji_font::name(channel_name)))
                 .into_any_element(),
             InviteTarget::Event { .. } => div()
                 .text_color(color("--text-subtle"))
@@ -1805,7 +1805,7 @@ impl Root {
                         16.,
                         "--text-subtle",
                     )))
-                    .child(div().min_w_0().child(channel_name))
+                    .child(div().min_w_0().child(crate::emoji_font::name(channel_name)))
                     .children((!after.is_empty()).then_some(after))
                     .into_any_element()
             }

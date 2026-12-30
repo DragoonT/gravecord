@@ -725,7 +725,7 @@ impl Root {
                         .line_height(px(16.))
                         .font_weight(FontWeight(600.))
                         .text_color(color("--interactive-text-active"))
-                        .child(role.name.clone()),
+                        .child(crate::emoji_font::name(role.name.clone())),
                 )
         });
         Some(
@@ -1503,7 +1503,7 @@ impl Root {
                                     }),
                                 )
                             })
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .children(badge.map(|image| img(image).size(px(18.)).flex_none()))
                     .children(tag_chip)
@@ -1964,7 +1964,7 @@ impl Root {
                                 .flex()
                                 .items_center()
                                 .gap(px(4.))
-                                .child(div().min_w(px(0.)).truncate().child(name))
+                                .child(div().min_w(px(0.)).truncate().child(crate::emoji_font::name(name)))
                                 .children(badge.map(|image| img(image).size(px(18.)).flex_none()))
                                 .children(tag_chip),
                         )

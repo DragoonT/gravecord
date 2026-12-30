@@ -490,7 +490,7 @@ impl Root {
                                                     .text_size(px(15.))
                                                     .font_weight(FontWeight(600.))
                                                     .text_color(color("--text-strong"))
-                                                    .child(g.name.clone()),
+                                                    .child(crate::emoji_font::name(g.name.clone())),
                                             )
                                             .child(icon(
                                                 "plugin_chevron_right",
@@ -548,7 +548,7 @@ impl Root {
                                                 .min_w(px(0.))
                                                 .text_size(px(15.))
                                                 .text_color(color("--text-default"))
-                                                .child(g.name.clone()),
+                                                .child(crate::emoji_font::name(g.name.clone())),
                                         )
                                         .child(icon(
                                             "more_horizontal",

@@ -1038,7 +1038,7 @@ impl Root {
                             .text_size(px(14.))
                             .line_height(px(18.))
                             .font_weight(FontWeight(600.))
-                            .child(category.name.clone()),
+                            .child(crate::emoji_font::name(category.name.clone())),
                     )
                     .child(
                         svg()

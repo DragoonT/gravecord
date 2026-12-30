@@ -1068,7 +1068,7 @@ impl Root {
                                                                 .line_height(px(20.))
                                                                 .font_weight(FontWeight(600.))
                                                                 .text_color(gpui::rgb(0xffffff))
-                                                                .child(guild_name.clone()),
+                                                                .child(crate::emoji_font::name(guild_name.clone())),
                                                         )
                                                         .child(icon(CHEVRON_DOWN, 16., "--white")),
                                                 ),

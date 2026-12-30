@@ -839,7 +839,7 @@ impl Root {
                                 .child(
                                     div()
                                         .min_w_0()
-                                        .child(format!("@{}", self.guild_display_name(user))),
+                                        .child(crate::emoji_font::name(format!("@{}", self.guild_display_name(user)))),
                                 ),
                             cx,
                         ),

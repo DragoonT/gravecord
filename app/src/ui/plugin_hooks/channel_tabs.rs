@@ -622,7 +622,7 @@ impl gpui::Render for DragPicture {
                 .truncate()
                 .text_size(px(12.))
                 .text_color(color("--text-default"))
-                .child(name)
+                .child(crate::emoji_font::name(name))
         });
         div()
             .max_w(px(190.))
@@ -1317,7 +1317,7 @@ impl Root {
                                 } else {
                                     "--text-default"
                                 }))
-                                .child(look.name.clone()),
+                                .child(crate::emoji_font::name(look.name.clone())),
                         ),
                 )
             })
@@ -1622,7 +1622,7 @@ impl Root {
                                     .gap(px(4.))
                                     .text_size(px(11.))
                                     .text_color(color("--text-default"))
-                                    .child(bm.name.clone())
+                                    .child(crate::emoji_font::name(bm.name.clone()))
                                     .when(cfg.bookmark_notification_dot && mentions > 0, |row| {
                                         row.child(
                                             div()

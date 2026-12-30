@@ -554,7 +554,7 @@ impl Root {
                             .text_size(px(16.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(tag.name.clone()),
+                            .child(crate::emoji_font::name(tag.name.clone())),
                     )
                     .child(
                         icon_button(

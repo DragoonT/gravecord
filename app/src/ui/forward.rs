@@ -1392,7 +1392,7 @@ impl Root {
                                     .whitespace_nowrap()
                                     .overflow_hidden()
                                     .text_ellipsis()
-                                    .child(name),
+                                    .child(crate::emoji_font::name(name)),
                             )
                             .child(
                                 div()
@@ -2673,7 +2673,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(user.display_name().to_owned()),
+                            .child(crate::emoji_font::name(user.display_name().to_owned())),
                     )
                     .child(
                         div()

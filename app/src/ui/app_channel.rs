@@ -405,7 +405,7 @@ impl Root {
                                         .text_size(px(15.))
                                         .font_weight(FontWeight(500.))
                                         .text_color(color("--text-strong"))
-                                        .child(channel_name),
+                                        .child(crate::emoji_font::name(channel_name)),
                                 )
                                 .child(
                                     div()
@@ -565,7 +565,7 @@ impl Root {
                                                     .text_size(px(15.))
                                                     .font_weight(FontWeight(600.))
                                                     .text_color(color("--text-strong"))
-                                                    .child(p.channel_name.clone()),
+                                                    .child(crate::emoji_font::name(p.channel_name.clone())),
                                             ),
                                     )
                                     .child(

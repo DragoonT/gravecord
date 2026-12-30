@@ -369,7 +369,7 @@ impl Root {
                             } else {
                                 "--text-default"
                             }))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .into_any_element()
             })

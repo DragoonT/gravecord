@@ -372,7 +372,7 @@ impl Root {
                             .line_height(px(24.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(guild.name.clone()),
+                            .child(crate::emoji_font::name(guild.name.clone())),
                     )
                     .children(guild.description.clone().map(|text| {
                         div()
@@ -634,7 +634,7 @@ impl Root {
                             .text_size(px(16.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .child(value)
             }),
@@ -758,7 +758,7 @@ impl Root {
                                     .line_height(px(20.))
                                     .font_weight(FontWeight(600.))
                                     .text_color(color("--text-strong"))
-                                    .child(user.display_name().to_owned()),
+                                    .child(crate::emoji_font::name(user.display_name().to_owned())),
                             )
                             .child(
                                 div()

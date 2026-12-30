@@ -660,7 +660,7 @@ impl Root {
             .flex()
             .flex_col()
             .gap(px(4.))
-            .child(one_line(20., 600., "--text-overlay-light").child(known.name.clone()))
+            .child(one_line(20., 600., "--text-overlay-light").child(crate::emoji_font::name(known.name.clone())))
             .child(self.server_hub_numbers(known));
         div()
             .w(px(width))

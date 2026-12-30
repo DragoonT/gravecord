@@ -122,6 +122,11 @@ pub enum Update {
     EmojiSheetReady,
     /// A `GVCELLS2` emoji cell pack vanished or failed validation while reading; rebuild with [`Request::EmojiSheet`].
     EmojiSheetStale,
+    /// Not in the pinned client: the pictures of emoji in names (places in `EMOJIS`) for [`Request::NameEmoji`].
+    NameEmoji {
+        look: u64,
+        pictures: Vec<(u16, image::RgbaImage)>,
+    },
     /// An event of the voice connection.
     /// An event of the voice connection with this number (`Request::VoiceConnect`): a connection that was replaced
     /// still reports its end, and that must not reach the call that replaced it.
@@ -232,6 +237,7 @@ impl Update {
             Self::Images(..) => "images",
             Self::EmojiSheetReady => "emoji sheet ready",
             Self::EmojiSheetStale => "emoji sheet stale",
+            Self::NameEmoji { .. } => "name emoji",
             Self::Voice(..) => "voice",
             Self::PushToTalk(..) => "push to talk",
             Self::RawMouseButton { .. } => "raw mouse button",
@@ -807,6 +813,9 @@ pub enum Request {
     /// Reads only the requested `sprite:<index>` / `dsprite:<index>` cells from the indexed `GVCELLS2` packs. An emoji
     /// with another picture has a key of `emoji_sets::cell_key`.
     EmojiCells(Vec<String>),
+    /// Not in the pinned client: the pictures names show for these emoji (places in `EMOJIS`). `look` is the
+    /// `emoji_sets::generation` that asks.
+    NameEmoji { look: u64, emoji: Vec<u16> },
     /// The colored sprite the composer's emoji button shows while hovered, cut into 77 cells (keys
     /// `button-sprite:<index>`).
     EmojiButtonSprites,
@@ -2176,6 +2185,7 @@ impl Request {
             Request::Sprite { .. } => "Sprite",
             Request::EmojiSheet => "EmojiSheet",
             Request::EmojiCells(_) => "EmojiCells",
+            Request::NameEmoji { .. } => "NameEmoji",
             Request::EmojiButtonSprites => "EmojiButtonSprites",
         }
     }
@@ -2220,6 +2230,7 @@ impl Request {
             | Request::Sprite { .. }
             | Request::EmojiSheet
             | Request::EmojiCells(_)
+            | Request::NameEmoji { .. }
             | Request::EmojiButtonSprites => Inert::Allow,
             Request::Rest { method, route, .. }
             | Request::RestWithCaptcha { method, route, .. }
@@ -6347,6 +6358,17 @@ pub async fn run(token: Token, updates: mpsc::UnboundedSender<Update>, requests:
                         }
                     }
                     let _ = updates.send(Update::EmojiSheetReady);
+                });
+            }
+            Request::NameEmoji { look, emoji } => {
+                let flight = InFlight::start();
+                tokio::spawn(async move {
+                    let _flight = flight;
+                    let side = crate::ui::emoji_sets::cell_side();
+                    emoji_pictures(&client, emoji, side, move |pictures| {
+                        let _ = updates.send(Update::NameEmoji { look, pictures });
+                    })
+                    .await;
                 });
             }
             Request::EmojiCells(keys) => {
@@ -10913,7 +10935,7 @@ pub(crate) mod warm_page_replay_tests {
         (origin, paths, picture)
     }
 
-    /// The picker has an emoji's other picture at the size it draws it, asked for once.
+    /// The picker and names have an emoji's other picture at the size they draw it, asked for once.
     #[tokio::test]
     async fn other_emoji_come_as_small_as_they_are_drawn() {
         use crate::ui::emoji_sets::tests::Shown;

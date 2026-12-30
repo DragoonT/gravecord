@@ -868,7 +868,7 @@ impl Root {
                                             .line_height(px(16.))
                                             .text_color(color("--text-default"))
                                             .child(icon(glyph, 12., "--text-default"))
-                                            .child(div().min_w_0().child(channel_name)),
+                                            .child(div().min_w_0().child(crate::emoji_font::name(channel_name))),
                                     ),
                             )
                             .child(icon("welcome_chevron", 24., "--text-strong"))

@@ -298,6 +298,7 @@ mod coded_link_cards;
 mod command_permissions;
 mod discover;
 mod drafts;
+pub(crate) mod emoji_names;
 pub(crate) mod emoji_sets;
 mod emoji_studio;
 mod favorite_nickname;
@@ -4145,6 +4146,7 @@ impl Root {
             Update::Image { .. }
                 | Update::ImageFailed { .. }
                 | Update::Images(_)
+                | Update::NameEmoji { .. }
                 | Update::EmojiSheetReady
                 | Update::EmojiSheetStale
         );
@@ -6723,6 +6725,11 @@ impl Root {
                     self.images.insert(key, image);
                 }
             }
+            Update::NameEmoji { look, pictures } => {
+                if !emoji_names::arrived(look, pictures) {
+                    return;
+                }
+            }
             Update::EmojiSheetReady => {
                 self.emoji_cells.mark_ready();
                 self.request_visible_picker_cells();
@@ -6945,6 +6952,7 @@ impl Root {
     /// are asked for again. Each keeps its old picture until the new one is here.
     fn sync_emoji_look(&mut self, scale: f32, cx: &mut Context<Self>) {
         emoji_sets::set_scale(scale);
+        emoji_names::begin_frame(&self.requests);
         let look = emoji_sets::generation();
         if std::mem::replace(&mut self.emoji_look, look) == look {
             return;
@@ -8493,7 +8501,7 @@ impl Root {
         };
         match colors {
             Some(colors) => role_gradient::name(text, colors).into_any_element(),
-            None => text.into_any_element(),
+            None => crate::emoji_font::name(text),
         }
     }
 
@@ -8502,7 +8510,7 @@ impl Root {
     fn role_named(&self, user: &User, text: String) -> AnyElement {
         match self.role_gradient_of(user) {
             Some(colors) => role_gradient::name(text, colors).into_any_element(),
-            None => text.into_any_element(),
+            None => crate::emoji_font::name(text),
         }
     }
 
@@ -11214,7 +11222,7 @@ impl Root {
                             } else {
                                 "--text-default"
                             }))
-                            .child(title),
+                            .child(crate::emoji_font::name(title)),
                     ),
             )
     }
@@ -11883,7 +11891,7 @@ impl Root {
                             .line_height(px(17.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-strong"))
-                            .child(user.display_name().to_owned()),
+                            .child(crate::emoji_font::name(user.display_name().to_owned())),
                     )
                     .when(!dock.account_hide_status, |col| {
                         col.child(
@@ -13666,7 +13674,7 @@ impl Root {
                                             .line_height(px(20.))
                                             .font_weight(FontWeight(600.))
                                             .text_color(header_fg)
-                                            .child(name),
+                                            .child(crate::emoji_font::name(name)),
                                     )
                                     // Open, the chevron points up (`chevron_up` in the capture's header).
                                     .child(
@@ -16440,6 +16448,7 @@ impl Root {
         } else if let Some((icon, _)) = channel_pill {
             // Module 232042: the icon of the channel's type (`QG`, module 147036) before its name.
             let mut channel = pill(2., mention_radius(), "--mention-background");
+            channel.name = true;
             channel.icon = Some((icon.into(), px(16.), px(20.)));
             Some(channel)
         } else if matches!(span.kind, Kind::Game(_)) {
@@ -16449,6 +16458,7 @@ impl Root {
             Some(game)
         } else if mention {
             let mut mention_box = pill(2., mention_radius(), "--mention-background");
+            mention_box.name = true;
             if let Some((color, _)) = role_look {
                 mention_box.background = role_tint(color, 0.1);
             }

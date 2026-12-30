@@ -3658,7 +3658,7 @@ fn voice_row(
         .line_height(px(16.))
         .font_weight(FontWeight(500.))
         .text_color(onyx("--text-default"))
-        .child(row.name.clone());
+        .child(crate::emoji_font::name(row.name.clone()));
     // The joined pill covers this one. The row's opacity reaches every element on its own here, not the row as one
     // picture, so a covered name would show through.
     let uncovered = 1. - joined.map_or(0., |joined| joined.opacity);

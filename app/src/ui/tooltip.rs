@@ -1655,7 +1655,7 @@ impl Root {
                             .children(badge_image(guild).map(|badge| {
                                 img(badge).flex_none().mt(px(2.)).mr(px(8.)).size(px(18.))
                             }))
-                            .child(div().min_w(px(0.)).line_clamp(2).child(guild.name.clone())),
+                            .child(div().min_w(px(0.)).line_clamp(2).child(crate::emoji_font::name(guild.name.clone()))),
                     )
                     .children(rows.into_iter().map(|row| div().mt(px(8.)).child(row)))
                     .children(muted.map(|s| {

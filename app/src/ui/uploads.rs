@@ -1391,7 +1391,7 @@ impl Root {
                     .group_drag_over::<ExternalPaths>(group, |style| {
                         style.text_color(color("--text-link"))
                     })
-                    .child(opt.display_name().to_owned()),
+                    .child(crate::emoji_font::name(opt.display_name().to_owned())),
             )
             .into_any_element()
     }

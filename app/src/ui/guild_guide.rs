@@ -677,7 +677,7 @@ impl Root {
             .line_height(px(40.))
             .font_weight(FontWeight(600.))
             .text_color(color("--text-strong"))
-            .child(div().min_w_0().truncate().child(guild.name.clone()))
+            .child(div().min_w_0().truncate().child(crate::emoji_font::name(guild.name.clone())))
             .children(
                 super::tooltip::badge_image(guild)
                     .map(|badge| img(badge).flex_none().size(px(24.))),
@@ -755,7 +755,7 @@ impl Root {
                                             .line_height(px(18.))
                                             .font_weight(FontWeight(600.))
                                             .text_color(color("--text-strong"))
-                                            .child(self.guild_display_name(author)),
+                                            .child(crate::emoji_font::name(self.guild_display_name(author))),
                                     )
                                     .child(
                                         div()
@@ -865,7 +865,7 @@ impl Root {
                                             .text_size(px(12.))
                                             .line_height(px(16.))
                                             .text_color(color("--text-muted"))
-                                            .child(format!("#{}", channel.name)),
+                                            .child(crate::emoji_font::name(format!("#{}", channel.name))),
                                     ),
                             )
                             .child(if complete {

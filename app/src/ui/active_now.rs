@@ -948,8 +948,8 @@ impl Root {
                         .min_w(px(0.))
                         .cursor_pointer()
                         .hover(|style| style.underline())
-                        .child(text(guild.name.clone(), 14., 18., 600., "--text-strong"))
-                        .child(text(channel.name.clone(), 12., 16., 400., "--text-muted"))
+                        .child(text(crate::emoji_font::name(guild.name.clone()), 14., 18., 600., "--text-strong"))
+                        .child(text(crate::emoji_font::name(channel.name.clone()), 12., 16., 400., "--text-muted"))
                         .on_click(cx.listener(move |root, _, _, cx| {
                             cx.stop_propagation();
                             root.open_voice_view(guild_id, channel_id, cx);

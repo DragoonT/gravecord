@@ -1495,7 +1495,7 @@ impl Root {
                     .line_height(px(40.))
                     .font_weight(FontWeight(700.))
                     .text_color(color("--text-strong"))
-                    .child(thread.name.clone()),
+                    .child(crate::emoji_font::name(thread.name.clone())),
             )
             .children(owner.map(|(id, owner)| {
                 let (before, after) = super::message_text::around_message("imPXd5", "-", "usernameHook");
