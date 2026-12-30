@@ -6713,6 +6713,7 @@ impl Root {
             }
             Update::Spinner(clip) => self.splash_clip(clip),
             Update::Images(images) => {
+                let cells = images.iter().all(|(key, _)| picker::is_emoji_cell_key(key));
                 for (key, bytes) in images {
                     self.emoji_cells.mark_loaded(&key);
                     let format = if bytes.starts_with(b"BM") {
@@ -6723,6 +6724,12 @@ impl Root {
                     let image = Arc::new(Image::from_bytes(format, bytes));
                     crate::latency::image_arrived(&key, image.id);
                     self.images.insert(key, image);
+                }
+                // The picker and the suggestions of the message box are the main view's own drawing. Another window
+                // may show a message box too.
+                if cells && cx.windows().len() <= 1 {
+                    regions::wake_main(cx);
+                    return;
                 }
             }
             Update::NameEmoji { look, pictures } => {

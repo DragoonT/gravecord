@@ -4067,3 +4067,30 @@ mod toggle_tests {
         assert_eq!(super::visible_row_range(&rows, 10, 0., 150.), 9..12);
     }
 }
+
+#[cfg(all(test, feature = "capture"))]
+mod cell_draw_tests {
+    use super::super::watched::{frame, in_a_guild, one_channel};
+    use crate::net::Update;
+
+    /// Emoji that arrive for the picker redraw the main view, which draws it, and leave the messages and the lists.
+    #[test]
+    fn cells_that_arrive_redraw_no_area() {
+        in_a_guild(one_channel(), |root, cx, watch| {
+            for (key, what) in [("sprite:0", "a cell of Discord's sheet"), ("cell:1:a", "a cell of another set")] {
+                for _ in 0..2 {
+                    frame(cx, 16);
+                }
+                watch.take();
+                root.update(cx, |root, cx| {
+                    root.apply_update(Update::Images(vec![(key.to_owned(), b"BM".to_vec())]), cx);
+                });
+                for _ in 0..3 {
+                    frame(cx, 16);
+                }
+                watch.main_alone(what);
+                assert!(root.read_with(cx, |root, _| root.images.contains_key(key)));
+            }
+        });
+    }
+}
