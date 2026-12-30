@@ -949,7 +949,7 @@ impl Images {
 
     /// Whether any emoji sheet cell is held and none was drawn within `idle_ms`.
     pub(super) fn has_idle_cells(&self, at_ms: u64, idle_ms: u64) -> bool {
-        let is_cell = |key: &str| key.starts_with("sprite:") || key.starts_with("dsprite:");
+        let is_cell = super::picker::is_emoji_cell_key;
         let touched = self.touched.borrow();
         let newest = self
             .map
@@ -968,7 +968,7 @@ impl Images {
         if !self.has_idle_cells(at_ms, idle_ms) {
             return false;
         }
-        let is_cell = |key: &str| key.starts_with("sprite:") || key.starts_with("dsprite:");
+        let is_cell = super::picker::is_emoji_cell_key;
         let before = self.map.len();
         let mut touched = self.touched.borrow_mut();
         let ids = &mut self.gone;

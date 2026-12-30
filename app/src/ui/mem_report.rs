@@ -106,10 +106,7 @@ impl Root {
         for (key, image) in self.images.iter() {
             let part = if image.bytes().is_empty() {
                 &mut thin
-            } else if key.starts_with("sprite:")
-                || key.starts_with("dsprite:")
-                || key.starts_with("button-sprite:")
-            {
+            } else if super::picker::is_emoji_cell_key(key) || key.starts_with("button-sprite:") {
                 &mut cells
             } else if tracked.contains(&image.id) {
                 &mut drawn

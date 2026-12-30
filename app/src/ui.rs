@@ -6943,12 +6943,14 @@ impl Root {
 
     /// Once a frame: after another set was chosen, or a theme brought or took away its emoji, the emoji that are drawn
     /// are asked for again. Each keeps its old picture until the new one is here.
-    fn sync_emoji_look(&mut self, cx: &mut Context<Self>) {
+    fn sync_emoji_look(&mut self, scale: f32, cx: &mut Context<Self>) {
+        emoji_sets::set_scale(scale);
         let look = emoji_sets::generation();
         if std::mem::replace(&mut self.emoji_look, look) == look {
             return;
         }
         self.images.outdate(emoji_sets::is_discord_emoji);
+        self.emoji_cells.forget_other();
         self.request_emoji_button();
         self.request_visible_picker_cells();
         self.each_chat(Self::request_open_autocomplete_emoji_cells);
@@ -22583,7 +22585,7 @@ impl Render for Root {
         self.font_loader_ensure_registered(window);
         note_ui_letter_spacing(window);
         self.themes_sync_runtime(window, cx);
-        self.sync_emoji_look(cx);
+        self.sync_emoji_look(window.scale_factor(), cx);
         let frame_background = self.frame_background(window);
         #[cfg(target_os = "windows")]
         self.sync_glass_caption(window, cx);

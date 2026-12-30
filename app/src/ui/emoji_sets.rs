@@ -9,6 +9,7 @@
 use dc_themes::EmojiRules;
 use dc_tokens::EmojiIndex;
 use dc_tokens::emoji_data::{CATEGORIES, EMOJIS};
+use image::RgbaImage;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -207,6 +208,8 @@ struct State {
     /// Made while a set or a theme is in use.
     look: Option<Arc<Look>>,
     generation: u64,
+    /// The device pixels an emoji of the picker covers.
+    cell_side: u32,
 }
 
 impl State {
@@ -246,6 +249,49 @@ fn look() -> Option<Arc<Look>> {
 /// Counts the changes of the look: a view that saw another number asks for its emoji again.
 pub(super) fn generation() -> u64 {
     with_state(|state| state.generation)
+}
+
+/// An emoji of the picker is drawn this large.
+pub(super) const CELL: f32 = 40.;
+/// The key of such an emoji with another picture: `cell:<generation>:<text>`.
+pub(super) const CELL_PREFIX: &str = "cell:";
+
+/// The window draws at `scale`: the cells are made for it.
+pub(super) fn set_scale(scale: f32) {
+    let side = (CELL * scale).ceil().clamp(CELL, 4. * CELL) as u32;
+    with_state(|state| {
+        if state.cell_side != side {
+            state.cell_side = side;
+            if state.look.is_some() {
+                state.generation += 1;
+            }
+        }
+    });
+}
+
+/// The side the pictures of the picker are cut to.
+pub(crate) fn cell_side() -> u32 {
+    with_state(|state| state.cell_side).max(CELL as u32)
+}
+
+pub(super) fn cell_key(text: &str) -> String {
+    format!("{CELL_PREFIX}{}:{text}", generation())
+}
+
+/// The emoji of a [`cell_key`].
+pub(crate) fn cell_emoji(key: &str) -> Option<u16> {
+    let (_, text) = key.strip_prefix(CELL_PREFIX)?.split_once(':')?;
+    look()?.index.of_text(text)
+}
+
+/// The key and address of Discord's picture of `emoji`.
+pub(crate) fn request(emoji: u16) -> Option<(String, String)> {
+    let text = EMOJIS[usize::from(emoji)].surrogates;
+    let file = dc_tokens::emoji_file(text)?;
+    Some((
+        format!("emoji:{text}"),
+        format!("{}/assets/{file}", dc_proto::pin::WEBAPP_ORIGIN),
+    ))
 }
 
 /// The set kept from the last run.
@@ -444,6 +490,27 @@ pub(crate) fn ready(bytes: Vec<u8>) -> Option<Vec<u8>> {
     Some(super::image_fit::fit(&bytes, SIDE).unwrap_or(bytes))
 }
 
+/// A picture or a drawing as pixels, no larger than `side`.
+pub(crate) fn small(bytes: &[u8], side: u32) -> Option<RgbaImage> {
+    super::burst_effects::emoji_picture(bytes).map(|picture| cut(picture, side))
+}
+
+/// `picture`, scaled down when it is larger than `side`.
+pub(crate) fn cut(picture: RgbaImage, side: u32) -> RgbaImage {
+    let (width, height) = picture.dimensions();
+    let longest = width.max(height);
+    if longest <= side {
+        return picture;
+    }
+    let part = |length: u32| (length * side).div_ceil(longest).max(1);
+    crate::pictures::resize(
+        &picture,
+        part(width),
+        part(height),
+        dc_media::scale::Filter::CatmullRom,
+    )
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -458,6 +525,19 @@ pub(crate) mod tests {
     impl Shown {
         pub(crate) fn new(id: &str) -> Self {
             show(EmojiSet::of(id));
+            Self
+        }
+
+        /// A set whose pictures are at `<origin>/<code points>.png`.
+        pub(crate) fn at(origin: &str) -> Self {
+            show(Some(Box::leak(Box::new(EmojiSet {
+                id: "test",
+                name: "Test",
+                names: Names::CodePoints,
+                before: format!("{origin}/").leak(),
+                after: ".png",
+                button: "",
+            }))));
             Self
         }
     }
