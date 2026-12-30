@@ -624,7 +624,7 @@ impl Root {
                                                             .line_height(px(16.))
                                                             .font_weight(FontWeight(500.))
                                                             .text_color(color("--white"))
-                                                            .child(display),
+                                                            .child(crate::emoji_font::name(display)),
                                                     )
                                             },
                                         )),

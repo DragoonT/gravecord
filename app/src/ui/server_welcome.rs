@@ -323,7 +323,7 @@ impl Root {
             .when_some(picture.clone(), |this, picture| {
                 this.child(img(picture).size(px(size)).rounded(px(radius)))
             })
-            .when(picture.is_none(), |this| this.child(acronym))
+            .when(picture.is_none(), |this| this.child(crate::emoji_font::name(acronym)))
             .into_any_element()
     }
 

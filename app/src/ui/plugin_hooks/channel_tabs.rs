@@ -584,7 +584,7 @@ impl Picture {
                 .line_height(px(side))
                 .font_weight(FontWeight(600.))
                 .text_color(color("--text-default"))
-                .child(letters.clone()),
+                .child(crate::emoji_font::name(letters.clone())),
             Picture::Glyph(name) => disc.flex().items_center().justify_center().child(icon(
                 name,
                 (side * 0.7).round(),

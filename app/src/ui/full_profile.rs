@@ -1690,7 +1690,7 @@ impl Root {
                         .rounded(px(super::theme_radii().xs_or(4.)))
                 }))
                 .when(!guild_has_icon, |d| {
-                    d.text_size(px(8.)).text_color(strong).child(guild_acronym)
+                    d.text_size(px(8.)).text_color(strong).child(crate::emoji_font::name(guild_acronym))
                 }),
             cx,
         );
@@ -4275,7 +4275,7 @@ impl Root {
                         .when_some(picture, |this, picture| {
                             this.child(img(picture).size(px(40.)).rounded(px(radii.md_or(12.))))
                         })
-                        .when(known.icon.is_none(), |this| this.child(known.acronym()))
+                        .when(known.icon.is_none(), |this| this.child(crate::emoji_font::name(known.acronym())))
                         .into_any_element();
                     let details =
                         self.mutual_server_details("full-profile", guild, id, subtle, default, cx);
@@ -4293,7 +4293,7 @@ impl Root {
                                 .text_size(px(12.))
                                 .line_height(px(16.))
                                 .text_color(subtle)
-                                .child(nick)
+                                .child(crate::emoji_font::name(nick))
                         }))
                         .children(details)
                         .on_click(cx.listener(move |this, _, _, cx| {

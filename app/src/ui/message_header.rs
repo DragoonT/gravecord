@@ -1468,7 +1468,7 @@ impl Root {
                                             .size(px(64.))
                                             .rounded(px(crate::ui::theme_radius(16.)))
                                     }))
-                                    .when(icon_image.is_none(), |this| this.child(acronym)),
+                                    .when(icon_image.is_none(), |this| this.child(crate::emoji_font::name(acronym))),
                             ),
                     ),
                 )
@@ -1612,7 +1612,7 @@ impl Root {
                                         .size(px(64.))
                                         .rounded(px(crate::ui::theme_radius(16.)))
                                 }))
-                                .when(icon_image.is_none(), |this| this.child(acronym)),
+                                .when(icon_image.is_none(), |this| this.child(crate::emoji_font::name(acronym))),
                         ),
                 ),
             )

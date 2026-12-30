@@ -11170,7 +11170,7 @@ impl Root {
                         div()
                             .min_w(px(0.))
                             .whitespace_nowrap()
-                            .child(guild.acronym()),
+                            .child(crate::emoji_font::name(guild.acronym())),
                     )
                     .into_any_element(),
             }
@@ -11518,7 +11518,7 @@ impl Root {
                     // `acronym_JJ-hgR`: `white-space: nowrap`; the tile's mask cuts what is wider than it.
                     .whitespace_nowrap()
                     .text_color(motion::rail::tile_foreground(&row_key, selected))
-                    .child(acronym)
+                    .child(crate::emoji_font::name(acronym))
             }
         };
         crate::ui::rail_folders::tile()
@@ -21644,7 +21644,7 @@ impl Root {
                                                         .text_size(px(crate::editor::FONT_SIZE))
                                                         .line_height(px(crate::editor::LINE_HEIGHT))
                                                         .text_color(message_placeholder())
-                                                        .child(placeholder.clone()),
+                                                        .child(crate::emoji_font::name(placeholder.clone())),
                                                 )
                                             }),
                                     )

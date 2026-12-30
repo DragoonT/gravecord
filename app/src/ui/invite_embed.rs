@@ -1460,7 +1460,7 @@ impl Root {
                             .when_some(icon.clone(), |this, picture| {
                                 this.child(img(picture).size(px(64.)).rounded(px(18.)))
                             })
-                            .when(icon.is_none(), |this| this.child(acronym)),
+                            .when(icon.is_none(), |this| this.child(crate::emoji_font::name(acronym))),
                     ),
             )
             .into_any_element();
@@ -1721,7 +1721,7 @@ impl Root {
                     .when_some(picture.clone(), |this, picture| {
                         this.child(img(picture).size(px(64.)).rounded(px(18.)))
                     })
-                    .when(picture.is_none(), |this| this.child(acronym)),
+                    .when(picture.is_none(), |this| this.child(crate::emoji_font::name(acronym))),
             )
             .into_any_element()
     }

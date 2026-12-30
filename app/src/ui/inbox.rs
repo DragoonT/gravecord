@@ -977,7 +977,7 @@ impl Root {
                         )
                     })
                     .when(guild.is_some_and(|guild| guild.icon.is_none()), |this| {
-                        this.child(acronym)
+                        this.child(crate::emoji_font::name(acronym))
                     })
                     .when(guild.is_none() && dm_channel.is_some_and(|dm| self.stores.dm_recipient(dm).is_none()), |this| {
                         this.child(icon("roles_group", 16., "--channels-default"))

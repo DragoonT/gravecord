@@ -756,7 +756,7 @@ impl Root {
                         .when_some(picture.clone(), |element, picture| {
                             element.child(img(picture).size_full().rounded(px(12.)))
                         })
-                        .when(picture.is_none(), |element| element.child(guild.acronym()));
+                        .when(picture.is_none(), |element| element.child(crate::emoji_font::name(guild.acronym())));
                     let row = div()
                         .id(gpui::SharedString::from(format!(
                             "golive-game-channel-{channel_id}"

@@ -610,7 +610,7 @@ impl Root {
                     .text_size(px(12.))
                     .line_height(px(16.))
                     .text_color(color("--text-default"))
-                    .child(acronym.clone())
+                    .child(crate::emoji_font::name(acronym.clone()))
             })
             .children(
                 icon.filter(|_| guild.icon.is_some())

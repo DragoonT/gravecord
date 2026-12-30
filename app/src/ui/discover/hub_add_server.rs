@@ -379,7 +379,7 @@ impl Root {
                             .text_size(px((size * 0.35).max(12.)))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(guild_acronym(&entry.name)),
+                            .child(crate::emoji_font::name(guild_acronym(&entry.name))),
                     )
                 },
             )

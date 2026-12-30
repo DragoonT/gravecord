@@ -2189,7 +2189,7 @@ impl Root {
                         .font_weight(FontWeight(600.))
                         .text_color(color("--text-default"))
                         .when(picture.is_none() && !acronym.is_empty(), |el| {
-                            el.child(acronym.chars().take(3).collect::<String>())
+                            el.child(crate::emoji_font::name(acronym.chars().take(3).collect::<String>()))
                         })
                         .children(picture.map(|pic| img(pic).size(px(20.)).rounded(px(6.))))
                         .into_any_element();

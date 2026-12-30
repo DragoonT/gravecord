@@ -1808,7 +1808,7 @@ impl Root {
             .line_height(px(size))
             .font_weight(FontWeight(600.))
             .text_color(color("--text-default"))
-            .child(acronym)
+            .child(crate::emoji_font::name(acronym))
             .into_any_element()
     }
 

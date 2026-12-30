@@ -282,7 +282,7 @@ impl Render for Ghost {
                 .text_size(px(18.))
                 .font_weight(FontWeight(500.))
                 .text_color(color("--text-default"))
-                .child(self.drag.label.clone()),
+                .child(crate::emoji_font::name(self.drag.label.clone())),
         }
     }
 }
@@ -998,7 +998,7 @@ impl Root {
                         .text_size(px(10.))
                         .line_height(px(20.))
                         .text_color(color("--text-default"))
-                        .child(guild.acronym())
+                        .child(crate::emoji_font::name(guild.acronym()))
                         .into_any_element()
                 }
             },

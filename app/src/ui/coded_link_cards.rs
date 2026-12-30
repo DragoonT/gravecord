@@ -1037,7 +1037,7 @@ impl Root {
                     .rounded(px(15.))
                     .object_fit(ObjectFit::Cover),
             ),
-            None => tile.child(acronym),
+            None => tile.child(crate::emoji_font::name(acronym)),
         }
     }
 

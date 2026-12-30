@@ -1990,7 +1990,7 @@ impl Root {
                                     .justify_center()
                                     .text_size(px(acronym_size))
                                     .text_color(super::color("--text-default"))
-                                    .when(picture.is_none(), |this| this.child(acronym))
+                                    .when(picture.is_none(), |this| this.child(crate::emoji_font::name(acronym)))
                                     .when_some(picture, |this, picture| {
                                         this.child(gpui::img(picture).size(px(30.)).rounded_full())
                                     }),

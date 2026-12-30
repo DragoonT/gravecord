@@ -1016,7 +1016,7 @@ impl Root {
                     .when_some(icon_image.clone(), |this, image| {
                         this.child(gpui::img(image).size(px(120.)).rounded_full())
                     })
-                    .when(icon_image.is_none(), |this| this.child(acronym)),
+                    .when(icon_image.is_none(), |this| this.child(crate::emoji_font::name(acronym))),
             )
             .child(
                 div()

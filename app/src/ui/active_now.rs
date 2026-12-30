@@ -636,7 +636,7 @@ impl Root {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .child(text(abbreviation, size, 16., 400., "--white"))
+                            .child(text(crate::emoji_font::name(abbreviation), size, 16., 400., "--white"))
                             .child(
                                 div()
                                     .absolute()

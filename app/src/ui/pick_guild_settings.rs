@@ -170,7 +170,7 @@ impl Root {
                                             .font_weight(FontWeight(500.))
                                             .text_color(color("--text-strong"))
                                             .whitespace_nowrap()
-                                            .child(acronym)
+                                            .child(crate::emoji_font::name(acronym))
                                             .into_any_element()
                                     }),
                             )

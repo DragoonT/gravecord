@@ -264,7 +264,7 @@ impl Root {
                             .text_color(color("--text-default"));
                         match image {
                             Some(image) => tile.child(img(image).size(px(24.)).rounded(px(crate::ui::theme_radius(4.)))),
-                            None => tile.child(acronym),
+                            None => tile.child(crate::emoji_font::name(acronym)),
                         }
                         .into_any_element()
                     }

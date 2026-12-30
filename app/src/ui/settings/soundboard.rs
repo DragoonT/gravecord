@@ -122,7 +122,7 @@ impl Root {
                             .text_size(px(10.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--white"))
-                            .child(acronym)
+                            .child(crate::emoji_font::name(acronym))
                             .into_any_element()
                     }
                 }

@@ -486,7 +486,7 @@ impl Root {
             .text_color(color("--text-strong"));
         let chip = match picture {
             Some(picture) => chip.child(img(picture).size(px(48.)).rounded(px(13.))),
-            None => chip.child(guild.acronym()),
+            None => chip.child(crate::emoji_font::name(guild.acronym())),
         };
         div()
             .my(px(16.))

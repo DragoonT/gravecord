@@ -1304,7 +1304,7 @@ impl Root {
                                     .object_fit(gpui::ObjectFit::Cover)
                             }))
                             .when(!self.images.contains_key(&format!("guild:{}", spec.id)), |this| {
-                                this.child(spec.acronym)
+                                this.child(crate::emoji_font::name(spec.acronym))
                             }),
                     )
             }))
