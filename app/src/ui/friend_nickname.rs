@@ -41,6 +41,14 @@ fn patch(user: Id, key: String, nickname: Option<&str>, writes_allowed: bool) ->
     })
 }
 
+/// Whether one of the names of `user`, `nickname` among them, has `query`, which is in lower case.
+pub(super) fn found_by(nickname: Option<&str>, user: &User, query: &str) -> bool {
+    nickname
+        .into_iter()
+        .chain([user.display_name(), user.username.as_str()])
+        .any(|name| name.to_lowercase().contains(query))
+}
+
 impl Root {
     pub(super) fn nickname_for(&self, user: Id) -> Option<&str> {
         #[cfg(feature = "capture")]
@@ -55,6 +63,18 @@ impl Root {
             return Some("fixture nickname");
         }
         self.stores.friend_nickname(user)
+    }
+
+    /// What a list of people to pick from calls `user`: the friend nickname before the display name.
+    pub(super) fn picker_name(&self, user: &User) -> String {
+        self.nickname_for(user.id)
+            .unwrap_or(user.display_name())
+            .to_owned()
+    }
+
+    /// Whether `query`, in lower case, finds `user` in such a list: by the nickname, the display name or the username.
+    pub(super) fn picker_finds(&self, user: &User, query: &str) -> bool {
+        found_by(self.nickname_for(user.id), user, query)
     }
 
     pub(super) fn dm_display_name(&self, user: &User) -> String {

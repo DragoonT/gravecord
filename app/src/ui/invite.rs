@@ -672,7 +672,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-default"))
-                            .child(user.display_name().to_owned()),
+                            .child(self.picker_name(user)),
                     )
                     .child(
                         div()
@@ -1369,7 +1369,7 @@ impl Root {
                 people.push(user.clone());
             }
         }
-        people.sort_by_key(|user| user.display_name().to_lowercase());
+        people.sort_by_cached_key(|user| self.picker_name(user).to_lowercase());
         // Module 137811 / 520006: omit users already connected to the target voice/Stage channel.
         if matches!(
             invite.target,
@@ -1384,11 +1384,7 @@ impl Root {
                 .collect();
             people.retain(|user| !in_channel.contains(&user.id));
         }
-        people.retain(|user| {
-            query.is_empty()
-                || user.display_name().to_lowercase().contains(&query)
-                || user.username.to_lowercase().contains(&query)
-        });
+        people.retain(|user| query.is_empty() || self.picker_finds(user, &query));
         people
     }
 

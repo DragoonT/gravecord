@@ -6,6 +6,7 @@
 //! Create goes through `group_dm_create.rs`: one person opens the DM, more make a group, non-friends get an invite link.
 //! Measured in `design/dom/friends/group-dm-darker-cozy.json` and `group-dm-selected-darker-cozy.json`.
 
+use super::friend_nickname::found_by;
 use super::{Root, avatar_source, color, editor_style, icon, modal};
 use crate::editor::{Editor, EditorEvent};
 use crate::net::Request;
@@ -65,13 +66,15 @@ pub(super) fn affinities(body: &Value) -> Vec<(Id, f64)> {
 }
 
 /// Store `L()` with an empty query, then the name filter: friends and non-friend affinity users, without blocked
-/// people, bots and yourself, sorted by affinity and then by lowercased name.
-pub(super) fn candidates(
+/// people, bots and yourself, sorted by affinity and then by lowercased name. A friend's nickname goes before the
+/// display name, and either one finds them.
+pub(super) fn candidates<'a>(
     friends: &[User],
     affinity: &[(Id, f64)],
     relationships: &std::collections::HashMap<Id, u64>,
     users: &dc_state::users::Users,
     me: Option<Id>,
+    nickname: impl Fn(Id) -> Option<&'a str>,
     query: &str,
 ) -> Vec<User> {
     let probability = |user: Id| {
@@ -98,20 +101,17 @@ pub(super) fn candidates(
         }
     }
     let query = query.trim().to_lowercase();
-    list.retain(|user| {
-        query.is_empty()
-            || user.display_name().to_lowercase().contains(&query)
-            || user.username.to_lowercase().contains(&query)
-    });
+    list.retain(|user| query.is_empty() || found_by(nickname(user.id), user, &query));
+    let name = |user: &User| {
+        nickname(user.id)
+            .unwrap_or(user.display_name())
+            .to_lowercase()
+    };
     list.sort_by(|a, b| {
         probability(b.id)
             .partial_cmp(&probability(a.id))
             .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| {
-                a.display_name()
-                    .to_lowercase()
-                    .cmp(&b.display_name().to_lowercase())
-            })
+            .then_with(|| name(a).cmp(&name(b)))
     });
     list
 }
@@ -211,6 +211,7 @@ impl Root {
             &self.stores.relationships,
             &self.stores.users,
             self.stores.current_user.as_ref().map(|user| user.id),
+            |user| self.nickname_for(user),
             &picker.query,
         );
         // The people already in the conversation are not offered again.
@@ -328,7 +329,7 @@ impl Root {
                     .text_size(px(14.))
                     .line_height(px(18.))
                     .text_color(color("--text-strong"))
-                    .child(user.display_name().to_owned()),
+                    .child(self.picker_name(user)),
             )
             .child(
                 div()
@@ -406,7 +407,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(user.display_name().to_owned()),
+                            .child(self.picker_name(user)),
                     )
                     .child(
                         div()
@@ -783,11 +784,32 @@ mod tests {
         let users = dc_state::users::Users::from(users);
         let relationships = HashMap::from([(1, 1), (2, 1), (4, 2)]);
         let affinity = vec![(3, 0.5), (4, 0.9), (1, 0.1)];
-        let list = candidates(&friends, &affinity, &relationships, &users, Some(9), "");
+        let list = candidates(&friends, &affinity, &relationships, &users, Some(9), |_| None, "");
         let names: Vec<&str> = list.iter().map(|user| user.username.as_str()).collect();
         assert_eq!(names, ["mor", "zed", "amy"]);
-        let found = candidates(&friends, &affinity, &relationships, &users, Some(9), "AM");
+        let found = candidates(&friends, &affinity, &relationships, &users, Some(9), |_| None, "AM");
         assert_eq!(found.len(), 1);
+    }
+
+    #[test]
+    fn a_friend_is_found_and_ranked_by_the_nickname_too() {
+        let mut amy = user(2, "amy");
+        amy.global_name = Some("Amelia".to_owned());
+        let friends = vec![user(1, "bob"), amy];
+        let relationships = HashMap::from([(1, 1), (2, 1)]);
+        let users = dc_state::users::Users::from(HashMap::new());
+        let nickname = |user: Id| (user == 2).then_some("Zebra");
+        let find = |query: &str| -> Vec<Id> {
+            candidates(&friends, &[], &relationships, &users, Some(9), nickname, query)
+                .iter()
+                .map(|user| user.id)
+                .collect()
+        };
+        assert_eq!(find(""), [1, 2], "the nickname ranks her last");
+        for query in ["zeb", "AMEL", "amy"] {
+            assert_eq!(find(query), [2], "{query}");
+        }
+        assert!(find("nobody").is_empty());
     }
 
     #[test]
@@ -811,7 +833,7 @@ mod tests {
             dc_state::users::Users::from(HashMap::from([(12, bot_aff), (13, user(13, "bob"))]));
         let relationships = HashMap::from([(10, 1), (11, 1)]);
         let affinity = vec![(12, 0.9), (13, 0.4)];
-        let list = candidates(&friends, &affinity, &relationships, &users, Some(9), "");
+        let list = candidates(&friends, &affinity, &relationships, &users, Some(9), |_| None, "");
         let ids: Vec<Id> = list.into_iter().map(|u| u.id).collect();
         assert_eq!(ids, [13, 11]);
     }

@@ -756,15 +756,11 @@ impl Root {
                             .recipients
                             .iter()
                             .filter_map(|uid| self.stores.users.get(uid))
-                            .any(|user| {
-                                user.display_name().to_lowercase().contains(&query)
-                                    || user.username.to_lowercase().contains(&query)
-                            })
+                            .any(|user| self.picker_finds(user, &query))
                 } else {
-                    self.stores.dm_recipient(dm).is_some_and(|user| {
-                        user.display_name().to_lowercase().contains(&query)
-                            || user.username.to_lowercase().contains(&query)
-                    })
+                    self.stores
+                        .dm_recipient(dm)
+                        .is_some_and(|user| self.picker_finds(user, &query))
                 };
                 if matches {
                     push(Destination::Dm(dm.id), &mut out);
@@ -1268,7 +1264,7 @@ impl Root {
                 (
                     icon,
                     user.as_ref()
-                        .map(|user| user.display_name().to_owned())
+                        .map(|user| self.picker_name(user))
                         .unwrap_or_default(),
                     user.map(|user| user.username).unwrap_or_default(),
                 )
