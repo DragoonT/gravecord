@@ -356,7 +356,7 @@ impl Root {
                 .items_center()
                 .gap(px(2.))
                 .child(icon(glyph, 12., "--text-default"))
-                .child(div().min_w_0().child(name.clone()))
+                .child(div().min_w_0().child(crate::emoji_font::name(name.clone())))
                 .into_any_element(),
             _ => div().child(dc_intl::tr(GONE)).into_any_element(),
         };
@@ -682,7 +682,7 @@ impl Root {
             .flex()
             .gap(px(6.))
             .child(dc_intl::tr("Welcome to"))
-            .child(name.to_owned());
+            .child(crate::emoji_font::name(name.to_owned()));
         if modal {
             return div()
                 .flex()

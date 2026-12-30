@@ -1158,7 +1158,7 @@ impl Root {
                             .text_color(self.guild_author_color(owner.id, "--text-default"))
                             .child(self.role_named(&owner, owner.display_name().to_owned())),
                     )
-                    .when(!after.is_empty(), |row| row.child(div().flex_none().child(after)))
+                    .when(!after.is_empty(), |row| row.child(div().flex_none().child(crate::emoji_font::name(after))))
                     // `.bullet_yRVHqK`: `--background-mod-muted`, 8px each side.
                     .child(
                         div()

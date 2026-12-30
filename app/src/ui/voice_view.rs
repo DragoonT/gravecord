@@ -4368,7 +4368,7 @@ impl Root {
                             .flex_none()
                             .into_any_element(),
                     })
-                    .child(div().min_w_0().truncate().child(name))
+                    .child(div().min_w_0().truncate().child(crate::emoji_font::name(name)))
                     // `eA` of module 681281 / 665691 `bG`: All Participants Verified ShieldLockIcon
                     // (`QyZ4Td` tooltip, `VHXh8a` aria-label) when DAVE E2EE is active and all
                     // connected remote participants are verified (not on Stage channels).
@@ -6009,7 +6009,7 @@ impl Root {
                 div()
                     .text_size(px(14.))
                     .text_color(color("--white"))
-                    .child(dc_intl::msg!("voice.locked-about", name = channel.name)),
+                    .child(crate::emoji_font::name(dc_intl::msg!("voice.locked-about", name = channel.name))),
             )
             .into_any_element()
     }
@@ -6085,7 +6085,7 @@ impl Root {
                             .line_height(px(40.))
                             .font_weight(FontWeight(600.))
                             .text_color(mid("--text-strong"))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .child(
                         div()
@@ -6248,7 +6248,7 @@ impl Root {
             .font_weight(FontWeight(500.))
             .text_color(color("--text-strong"))
             .child(icon("voice_view_chat", 20., "--channels-default"))
-            .child(div().min_w_0().flex_1().child(name))
+            .child(div().min_w_0().flex_1().child(crate::emoji_font::name(name)))
             .when(overflow, |header| {
                 header.child(
                     div()

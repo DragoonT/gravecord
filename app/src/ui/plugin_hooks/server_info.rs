@@ -558,7 +558,7 @@ impl Root {
                             .bg(color("--mention-background"))
                             .text_color(color("--mention-foreground"))
                             .font_weight(FontWeight(500.))
-                            .child(format!("@{}", user.display_name())),
+                            .child(crate::emoji_font::name(format!("@{}", user.display_name()))),
                     )
                     .into_any_element()
             }

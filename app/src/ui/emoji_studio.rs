@@ -1919,7 +1919,7 @@ impl Root {
                                     .text_size(px(14.))
                                     .line_height(px(18.))
                                     .text_color(color("--text-strong"))
-                                    .child(server.name.clone()),
+                                    .child(crate::emoji_font::name(server.name.clone())),
                             )
                             .children(slots_text.map(|slots| {
                                 div()
@@ -1998,7 +1998,7 @@ impl Root {
                                         .text_size(px(14.))
                                         .line_height(px(18.))
                                         .text_color(color("--text-default"))
-                                        .child(trigger_text),
+                                        .child(crate::emoji_font::name(trigger_text)),
                                 )
                                 .children(trigger_slots.map(|slots| {
                                     div()

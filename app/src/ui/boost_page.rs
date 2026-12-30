@@ -1107,7 +1107,7 @@ impl Root {
                                             .child(
                                                 text(20., 24., 600., "--text-strong")
                                                     .text_color(gpui::rgb(0xffffff))
-                                                    .child(name.clone()),
+                                                    .child(crate::emoji_font::name(name.clone())),
                                             )
                                             .child(
                                                 div()

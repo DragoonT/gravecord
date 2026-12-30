@@ -971,7 +971,7 @@ impl Root {
             Spec {
                 id: "pin-modal",
                 title: dc_intl::tr("Pin It. Pin It Good.").into(),
-                subtitle: Some(div().child(subtitle).into_any_element()),
+                subtitle: Some(div().child(crate::emoji_font::name(subtitle)).into_any_element()),
                 body: Some(self.message_preview(&message)),
                 buttons: vec![
                     button(

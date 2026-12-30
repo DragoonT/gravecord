@@ -2003,7 +2003,7 @@ impl Root {
                                     .line_height(px(20.))
                                     .font_weight(FontWeight(600.))
                                     .text_color(super::color("--text-default"))
-                                    .child(name),
+                                    .child(crate::emoji_font::name(name)),
                             ),
                     ),
             )

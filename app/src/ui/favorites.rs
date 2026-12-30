@@ -1837,7 +1837,7 @@ impl Root {
                             .line_height(px(24.))
                             .font_weight(FontWeight(500.))
                             .text_color(color(tint))
-                            .child(label),
+                            .child(crate::emoji_font::name(label)),
                     ),
             )
             .into_any_element()

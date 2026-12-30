@@ -406,7 +406,7 @@ impl Root {
                                 .line_height(px(16.))
                                 .text_color(color("--text-muted"))
                                 .truncate()
-                                .child(sub),
+                                .child(crate::emoji_font::name(sub)),
                         ),
                 )
                 .child(

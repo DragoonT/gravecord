@@ -247,7 +247,7 @@ impl Root {
                     .font_weight(FontWeight(500.))
                     .line_height(px(20.))
                     .text_color(tint)
-                    .child(SharedString::from(name)),
+                    .child(crate::emoji_font::name(SharedString::from(name))),
             );
         div()
             .flex_none()

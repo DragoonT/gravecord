@@ -2094,7 +2094,7 @@ impl Root {
                                 text(16., 20., 500., "--text-strong")
                                     .min_w(px(0.))
                                     .truncate()
-                                    .child(display_name),
+                                    .child(crate::emoji_font::name(display_name)),
                             ),
                     ),
             )

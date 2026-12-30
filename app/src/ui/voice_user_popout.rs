@@ -1456,7 +1456,7 @@ impl Root {
                                 .line_height(px(18.))
                                 .font_weight(FontWeight(500.))
                                 .text_color(color("--text-default"))
-                                .child(SharedString::from(name)),
+                                .child(crate::emoji_font::name(SharedString::from(name))),
                         )
                         .children(connected.map(|start| self.elapsed_timer(start, cx))),
                 )

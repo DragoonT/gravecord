@@ -1166,7 +1166,7 @@ impl Root {
                                     .text_size(px(15.))
                                     .line_height(px(22.))
                                     .text_color(rgba(0xffffffe6))
-                                    .child(format!("{} — {}", dc_intl::t("xv5g7B"), guild_name)),
+                                    .child(crate::emoji_font::name(format!("{} — {}", dc_intl::t("xv5g7B"), guild_name))),
                             )
                             .child(
                                 div()

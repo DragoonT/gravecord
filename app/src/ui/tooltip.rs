@@ -1265,7 +1265,7 @@ impl Root {
                         .line_height(px(18.))
                         .font_weight(FontWeight(500.))
                         .text_color(color("--text-strong"))
-                        .child(name.clone()),
+                        .child(crate::emoji_font::name(name.clone())),
                 )
                 .child(
                     div()
@@ -1369,7 +1369,7 @@ impl Root {
                         .flex()
                         .items_center()
                         .gap(px(3.5))
-                        .child(div().min_w(px(0.)).child(name.clone()))
+                        .child(div().min_w(px(0.)).child(crate::emoji_font::name(name.clone())))
                         .when(*verified, |line| {
                             line.child(icon(
                                 "mod_info_verified",

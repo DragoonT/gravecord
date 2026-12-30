@@ -251,10 +251,10 @@ impl Root {
                         .text_size(px(12.))
                         .line_height(px(16.))
                         .text_color(subtle)
-                        .child(dc_intl::format(
+                        .child(crate::emoji_font::name(dc_intl::format(
                             "hq/Qze",
                             &[("guildName", guild.name.clone().into())],
-                        )),
+                        ))),
                 )
             })
             .when(!activity_tab, |details| {

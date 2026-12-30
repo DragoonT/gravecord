@@ -6051,7 +6051,7 @@ impl Root {
                                     )
                                     .child(
                                         text(12., 16., 500., "--text-default")
-                                            .child(dc_intl::msg!("Ngk8Nr", channelName = channel.name)),
+                                            .child(crate::emoji_font::name(dc_intl::msg!("Ngk8Nr", channelName = channel.name))),
                                     ),
                             )
                             .child(

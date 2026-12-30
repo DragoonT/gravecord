@@ -1214,7 +1214,7 @@ impl Root {
                                     .text_size(px(14.))
                                     .line_height(px(18.))
                                     .text_color(color("--text-default"))
-                                    .child(name),
+                                    .child(crate::emoji_font::name(name)),
                             )
                             .into_any_element()
                     })

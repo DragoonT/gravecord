@@ -672,7 +672,7 @@ impl Root {
                     .text_size(px(12.))
                     .line_height(px(16.))
                     .font_weight(FontWeight(500.))
-                    .child(format!("{guild_name} / {}", channel.name)),
+                    .child(crate::emoji_font::name(format!("{guild_name} / {}", channel.name))),
             )
             .child(tint("bot_chevron_small_right"))
             .on_click(cx.listener(move |this, _, _, cx| {

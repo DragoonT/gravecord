@@ -559,7 +559,7 @@ impl Root {
                             this.select(guild_id, Some(channel));
                             cx.notify();
                         }))
-                        .child(channel_label),
+                        .child(crate::emoji_font::name(channel_label)),
                 )
                 .child(after.trim_start().to_owned());
         } else {

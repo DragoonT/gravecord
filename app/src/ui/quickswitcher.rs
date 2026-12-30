@@ -2344,7 +2344,7 @@ impl Root {
                             .line_height(px(14.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-muted"))
-                            .child(note)
+                            .child(crate::emoji_font::name(note))
                     })),
             )
             .children(voice_summary)
@@ -2358,7 +2358,7 @@ impl Root {
                     .line_height(px(18.))
                     .font_weight(FontWeight(400.))
                     .opacity(0.6)
-                    .child(misc)
+                    .child(crate::emoji_font::name(misc))
             }))
             .into_any_element()
     }

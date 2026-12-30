@@ -470,7 +470,7 @@ impl Root {
                             .text_size(px(16.))
                             .line_height(px(20.))
                             .text_color(color("--text-default"))
-                            .child(shown),
+                            .child(crate::emoji_font::name(shown)),
                     )
                     .child(
                         gpui::svg()

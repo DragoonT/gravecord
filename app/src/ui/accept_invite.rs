@@ -574,7 +574,7 @@ impl Root {
                             .text_size(px(22.))
                             .font_weight(FontWeight(700.))
                             .text_color(color("--text-strong"))
-                            .child(SharedString::from(title.clone())),
+                            .child(crate::emoji_font::name(SharedString::from(title.clone()))),
                     )
                     // Activity target name subtitle if present
                     .when_some(inv.target_application_name.clone(), |col, app| {

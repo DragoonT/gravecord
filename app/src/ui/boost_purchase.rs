@@ -638,7 +638,7 @@ impl Root {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .text_color(color("--text-default"))
-                    .child(dc_intl::msg!("boosts.none-unused", name = guild_name)),
+                    .child(crate::emoji_font::name(dc_intl::msg!("boosts.none-unused", name = guild_name))),
             )
             .when_some(modal_state.error.clone(), |col, msg| {
                 col.child(

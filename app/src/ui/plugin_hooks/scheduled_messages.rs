@@ -591,7 +591,7 @@ impl Root {
                                             .text_size(px(13.))
                                             .font_weight(FontWeight(600.))
                                             .text_color(color("--text-strong"))
-                                            .child(ch_name),
+                                            .child(crate::emoji_font::name(ch_name)),
                                     )
                                     .child(
                                         div()

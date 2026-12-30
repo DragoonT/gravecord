@@ -809,10 +809,10 @@ impl Root {
                                     .text_size(px(20.))
                                     .line_height(px(24.))
                                     .font_weight(FontWeight(400.))
-                                    .child(dc_intl::format(
+                                    .child(crate::emoji_font::name(dc_intl::format(
                                         "j59F/c",
                                         &[("guildName", guild.name.clone().into())],
-                                    )),
+                                    ))),
                             )
                             .child(if loading {
                                 div().child(super::login::wandering_cubes())
