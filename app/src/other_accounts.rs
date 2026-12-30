@@ -58,6 +58,11 @@ impl Switches {
         !self.off.contains(&id)
     }
 
+    /// Whether the open account `id` notifies about nothing: its switch counts while the list of accounts shows it.
+    pub fn silences(&self, id: Id) -> bool {
+        self.enabled && !self.account(id)
+    }
+
     pub fn set_account(&mut self, id: Id, on: bool) {
         self.off.retain(|known| *known != id);
         if !on {

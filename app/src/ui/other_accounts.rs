@@ -135,6 +135,14 @@ impl Root {
         self.show_with_icon(notice, heard.icon, cx);
     }
 
+    /// What the open account's own messages may do: nothing while its switch in the list of accounts is off.
+    pub(super) fn own_notification_device(&self) -> DeviceSettings {
+        let mut device = self.notification_device();
+        let open = self.stores.current_user.as_ref().map(|user| user.id);
+        device.quiet_mode |= open.is_some_and(|open| Switches::load().silences(open));
+        device
+    }
+
     /// An account's name in the list, and whether Streamer Mode shortened it.
     fn account_shown_name(&self, id: Id) -> Option<(String, bool)> {
         let accounts = &self.account_switcher.accounts.users;
@@ -184,7 +192,7 @@ impl Root {
         Some(super::quickswitcher::mention_badge(count).ml_auto().into_any_element())
     }
 
-    /// Manage Accounts: the switch for all, and below it one for each other account.
+    /// Manage Accounts: the switch for all, and below it one for each account.
     pub(super) fn account_notifications_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let on = Switches::load().enabled;
         div()
@@ -234,14 +242,7 @@ impl Root {
             .into_any_element()
     }
 
-    /// The accounts of the list that are not the open one.
-    fn accounts_beside(&self) -> Vec<&Account> {
-        let open = self.stores.current_user.as_ref().map(|user| user.id);
-        let accounts = self.account_switcher.accounts.users.iter();
-        accounts.filter(|account| Some(account.id) != open).collect()
-    }
-
-    /// A row for each other account with its own switch, while the switch for all is on.
+    /// A row for each account with its own switch, the open one too, while the switch for all is on.
     pub(super) fn account_notification_rows(
         &self,
         place: &'static str,
@@ -251,7 +252,8 @@ impl Root {
         if !switches.enabled {
             return None;
         }
-        let rows = self.accounts_beside().into_iter().map(|account| {
+        let accounts: &[Account] = &self.account_switcher.accounts.users;
+        let rows = accounts.iter().map(|account| {
             let id = account.id;
             let (shown, concealed) = self.account_shown_name(id).unwrap_or_default();
             let name = div().min_w(px(0.)).truncate().child(shown);
@@ -413,8 +415,6 @@ mod tests {
             // A login that is refused ends that account's session alone, and the list asks to log in again.
             assert_eq!(told(&|root, cx| root.other_account_news(2, News::Refused, cx)), [(vec![3], Duration::ZERO)]);
             told(&|root, _| {
-                let beside: Vec<Id> = root.accounts_beside().iter().map(|account| account.id).collect();
-                assert_eq!(beside, [2, 3], "the open account has no switch of its own");
                 let status: Vec<u8> = root.account_switcher.accounts.users.iter().map(|a| a.status).collect();
                 assert_eq!(status, [2, 0, 2]);
             });
@@ -423,6 +423,19 @@ mod tests {
                 root.forget_account_notifications(3, cx);
             });
             assert_eq!(removed, [(vec![], Duration::ZERO)]);
+            // The open account has a switch as well, which silences it alone. The switches are the process's: an
+            // account that no other test has.
+            const ALONE: Id = 4711;
+            told(&|root, cx| {
+                root.stores.current_user.as_mut().expect("signed in").id = ALONE;
+                assert!(!root.own_notification_device().quiet_mode);
+                root.toggle_account_notifications(ALONE, cx);
+                assert!(root.own_notification_device().quiet_mode);
+                assert!(!root.notification_device().quiet_mode, "the others still notify");
+                // With the switch for all off the list is gone, and what it said with it.
+                root.set_account_notifications(false, cx);
+                assert!(!root.own_notification_device().quiet_mode);
+            });
             Switches::default().save();
         }
 

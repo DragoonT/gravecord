@@ -553,7 +553,7 @@ impl Root {
         // Keep the message, unread tracking and accessibility independent of
         // the notification. A quiet account also silences plugin toasts and
         // automatic navigation triggered by a notification.
-        let device = self.notification_device();
+        let device = self.own_notification_device();
         if device.quiet_mode {
             return false;
         }
@@ -745,7 +745,7 @@ impl Root {
         } else {
             self.channel
         };
-        let device = self.notification_device();
+        let device = self.own_notification_device();
         if !dc_state::notifications::forum_post_notifies(
             &self.stores,
             thread,
