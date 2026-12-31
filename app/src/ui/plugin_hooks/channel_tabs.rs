@@ -2168,9 +2168,9 @@ mod window_tests {
     fn a_bookmark_shows_its_picture_and_what_is_unread() {
         run(&[("showBookmarkBar", true)], |root, cx| {
             STATE.with(|c| {
-                let bookmarks = &mut c.borrow_mut().bookmarks;
-                toggle_bookmark_channel(bookmarks, ELSEWHERE, Some(OTHER), "elsewhere".to_owned());
-                toggle_bookmark_channel(bookmarks, DM, None, "A Friend".to_owned());
+                let mut st = c.borrow_mut();
+                toggle_bookmark_channel(&mut st.bookmarks, ELSEWHERE, Some(OTHER), "elsewhere".to_owned());
+                toggle_bookmark_channel(&mut st.bookmarks, DM, None, "A Friend".to_owned());
             });
             root.update(cx, |_, cx| cx.notify());
             cx.run_until_parked();

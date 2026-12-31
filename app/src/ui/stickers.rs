@@ -111,6 +111,12 @@ impl Stickers {
         self.picker.as_ref().map(|picker| picker.search.clone())
     }
 
+    /// Where the list of the open picker was laid out.
+    #[cfg(all(test, feature = "capture"))]
+    pub(super) fn list_bounds(&self) -> Option<gpui::Bounds<gpui::Pixels>> {
+        self.picker.as_ref().map(|picker| picker.list.viewport_bounds())
+    }
+
     pub(crate) fn take_staged(&mut self) -> Option<Id> {
         self.staged.take()
     }
