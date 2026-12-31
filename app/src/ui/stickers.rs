@@ -1248,6 +1248,7 @@ impl Root {
                 let chosen = sticker.id;
                 div()
                     .id(id)
+                    .relative()
                     .size(px(CELL))
                     .p(px(1.))
                     .rounded(px(12.))
@@ -1278,8 +1279,30 @@ impl Root {
                     .children(picture.map(|picture| {
                         picture
                             .size(px(96.))
-                            .when(locked, |this| this.grayscale(true))
+                            .when(locked, |this| this.opacity(0.6))
                     }))
+                    // `lockBadge_1AAMiH` (module 814750).
+                    .when(locked, |this| {
+                        this.child(
+                            div()
+                                .debug_selector(move || format!("sticker-lock-{chosen}"))
+                                .absolute()
+                                .right(px(3.))
+                                .bottom(px(3.))
+                                .size(px(16.))
+                                .rounded_full()
+                                .bg(super::settings::client_theme::solid("--background-surface-high"))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    svg()
+                                        .path("icons/sticker_tier_lock.svg")
+                                        .size(px(10.))
+                                        .text_color(color("--icon-strong")),
+                                ),
+                        )
+                    })
                     .into_any_element()
             }
         }
