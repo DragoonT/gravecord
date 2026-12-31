@@ -4597,7 +4597,7 @@ pub(crate) const DEFS: &[Def] = &[
         description: "Takes it back when someone server mutes or server deafens you, if you have the permission for that yourself. It leaves a mute alone that you gave yourself, had before you joined or got in a Stage, and stops for the call when it keeps coming back.",
         origin: Origin::Gravecord,
         source: "",
-        authors: &[],
+        authors: &["gravecord"],
         default_on: false,
         settings: &[
             Setting {
