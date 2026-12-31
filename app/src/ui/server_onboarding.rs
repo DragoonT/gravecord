@@ -4239,7 +4239,7 @@ impl Root {
                             .gap(px(4.))
                             .child(
                                 text(14., 18., 600., "--text-strong")
-                                    .child(author.display_name().to_owned()),
+                                    .child(crate::emoji_font::name(author.display_name().to_owned())),
                             )
                             .when(owner, |this| {
                                 this.child(
@@ -4417,7 +4417,7 @@ impl Root {
                                     ))
                                     .child(
                                         text(16., 20., 500., "--text-default")
-                                            .child(channel.name.clone()),
+                                            .child(crate::emoji_font::name(channel.name.clone())),
                                     ),
                             )
                             .children(channel.topic.clone().filter(|topic| !topic.is_empty()).map(
@@ -4542,7 +4542,7 @@ impl Root {
                         .child(
                             text(14., 18.67, 500., "--text-muted")
                                 .truncate()
-                                .child(category.name.clone()),
+                                .child(crate::emoji_font::name(category.name.clone())),
                         )
                         .child(checkbox(checked, false))
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -4622,7 +4622,7 @@ impl Root {
                                             },
                                         )
                                         .truncate()
-                                        .child(channel.name.clone()),
+                                        .child(crate::emoji_font::name(channel.name.clone())),
                                     ),
                             )
                             .when(popular, |this| {
@@ -4719,7 +4719,7 @@ impl Root {
                         .items_center()
                         .gap(px(2.))
                         .child(icon("automod_chevron_down", 12., "--text-muted"))
-                        .child(text(12., 16., 600., "--text-muted").child(channel.name.clone())),
+                        .child(text(12., 16., 600., "--text-muted").child(crate::emoji_font::name(channel.name.clone()))),
                 );
             } else {
                 list = list.child(
@@ -4740,7 +4740,7 @@ impl Root {
                                 .flex_1()
                                 .min_w(px(0.))
                                 .truncate()
-                                .child(channel.name.clone()),
+                                .child(crate::emoji_font::name(channel.name.clone())),
                         )
                         .when(is_chattable(known, channel), |this| {
                             this.child(
@@ -5000,7 +5000,7 @@ impl Root {
                             .child(icon(channel_glyph(known, channel, rules), 12., "--interactive-text-active"))
                             .child(
                                 text(12., 16., 400., "--interactive-text-active")
-                                    .child(channel.name.clone()),
+                                    .child(crate::emoji_font::name(channel.name.clone())),
                             ),
                     );
                 }
@@ -6051,7 +6051,7 @@ impl Root {
                                     )
                                     .child(
                                         text(12., 16., 500., "--text-default")
-                                            .child(dc_intl::msg!("Ngk8Nr", channelName = channel.name)),
+                                            .child(crate::emoji_font::name(dc_intl::msg!("Ngk8Nr", channelName = channel.name))),
                                     ),
                             )
                             .child(
@@ -6196,7 +6196,7 @@ impl Root {
                         .child(
                             text(14., 18., 400., "--text-default")
                                 .flex_1()
-                                .child(channel.name.clone()),
+                                .child(crate::emoji_font::name(channel.name.clone())),
                         )
                         .child(
                             button(
@@ -8309,7 +8309,7 @@ impl Root {
                             .gap(px(8.))
                             .child(icon(glyph, 16., "--icon-muted"))
                             .child(
-                                text(16., 20., 500., "--text-default").child(channel.name.clone()),
+                                text(16., 20., 500., "--text-default").child(crate::emoji_font::name(channel.name.clone())),
                             ),
                     )
                     .child(checkbox(dialog.selected.contains(&id), false))

@@ -1010,7 +1010,7 @@ impl Root {
                                         text(16., 20., 600., "--text-strong")
                                             .min_w(px(0.))
                                             .truncate()
-                                            .child(card.name.clone()),
+                                            .child(crate::emoji_font::name(card.name.clone())),
                                     ),
                             )
                             .child(

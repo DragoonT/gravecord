@@ -2485,14 +2485,8 @@ impl Element for EditorElement {
                     } else {
                         bounds.origin
                     };
-                    let _ = shaped.paint(
-                        origin,
-                        px(style.line_height),
-                        TextAlign::Left,
-                        None,
-                        window,
-                        cx,
-                    );
+                    let line_height = px(style.line_height);
+                    crate::ui::emoji_names::paint_line(&shaped, origin, line_height, window, cx);
                 }
             }
         }

@@ -162,7 +162,7 @@ impl Root {
                     .line_height(px(14.))
                     .font_weight(FontWeight(600.))
                     .text_color(color("--text-default"))
-                    .child(role_name.clone()),
+                    .child(crate::emoji_font::name(role_name.clone())),
             );
         Some(
             self.with_tip(

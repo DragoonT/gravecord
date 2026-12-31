@@ -273,7 +273,7 @@ pub(in super::super) fn calendar(
                 .w(px(40.))
                 .flex_none()
                 .text_center()
-                .child(name)
+                .child(crate::emoji_font::name(name))
                 .into_any_element()
         })
         .collect();

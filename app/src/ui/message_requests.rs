@@ -1250,7 +1250,7 @@ impl Root {
                     .line_height(px(20.))
                     .font_weight(FontWeight(500.))
                     .text_color(color("--text-strong"))
-                    .child(name);
+                    .child(crate::emoji_font::name(name));
                 if let Some(user) = user.as_ref().filter(|_| !system_dm) {
                     let user_id = user.id;
                     let mut tip = self

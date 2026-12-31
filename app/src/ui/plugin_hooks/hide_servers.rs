@@ -238,7 +238,7 @@ impl Root {
                             .justify_center()
                             .text_size(px(12.))
                             .text_color(color("--text-strong"))
-                            .child(guild.acronym())
+                            .child(crate::emoji_font::name(guild.acronym()))
                             .into_any_element()
                     },
                     |image| img(image).size(px(28.)).rounded(px(8.)).into_any_element(),
@@ -269,7 +269,7 @@ impl Root {
                                     .text_size(px(14.))
                                     .font_weight(FontWeight(500.))
                                     .text_color(color("--text-strong"))
-                                    .child(guild.name.clone()),
+                                    .child(crate::emoji_font::name(guild.name.clone())),
                             ),
                     )
                     .child(

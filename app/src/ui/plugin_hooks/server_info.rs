@@ -350,7 +350,7 @@ impl Root {
                 .text_size(px(16.))
                 .font_weight(FontWeight(500.))
                 .text_color(color("--text-default"))
-                .child(acronym(&guild.name))
+                .child(crate::emoji_font::name(acronym(&guild.name)))
                 .into_any_element(),
         };
         let header = div()
@@ -372,7 +372,7 @@ impl Root {
                             .line_height(px(24.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(guild.name.clone()),
+                            .child(crate::emoji_font::name(guild.name.clone())),
                     )
                     .children(guild.description.clone().map(|text| {
                         div()
@@ -558,7 +558,7 @@ impl Root {
                             .bg(color("--mention-background"))
                             .text_color(color("--mention-foreground"))
                             .font_weight(FontWeight(500.))
-                            .child(format!("@{}", user.display_name())),
+                            .child(crate::emoji_font::name(format!("@{}", user.display_name()))),
                     )
                     .into_any_element()
             }
@@ -634,7 +634,7 @@ impl Root {
                             .text_size(px(16.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-strong"))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .child(value)
             }),
@@ -693,7 +693,7 @@ impl Root {
                             .text_color(color("--text-default"))
                             .map(|this| match picture {
                                 Some(picture) => this.child(img(picture).size_full().rounded_full()),
-                                None => this.child(dc_intl::uppercase(&acronym(&known.name))),
+                                None => this.child(crate::emoji_font::name(dc_intl::uppercase(&acronym(&known.name)))),
                             }),
                     )
                 }))
@@ -758,7 +758,7 @@ impl Root {
                                     .line_height(px(20.))
                                     .font_weight(FontWeight(600.))
                                     .text_color(color("--text-strong"))
-                                    .child(user.display_name().to_owned()),
+                                    .child(crate::emoji_font::name(user.display_name().to_owned())),
                             )
                             .child(
                                 div()

@@ -1110,7 +1110,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--interactive-text-active"))
-                            .child(user.display_name().to_owned()),
+                            .child(crate::emoji_font::name(user.display_name().to_owned())),
                     )
                     .child(div().ml(px(6.)).child(icon(
                         "nitro_wheel",

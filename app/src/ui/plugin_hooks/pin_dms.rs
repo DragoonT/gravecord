@@ -291,7 +291,7 @@ impl Root {
             .line_height(px(16.))
             .font_weight(FontWeight(500.))
             .text_color(tint)
-            .child(div().truncate().child(category.name.clone()))
+            .child(div().truncate().child(crate::emoji_font::name(category.name.clone())))
             // `.vc-pindms-collapse-icon`: 16px, turned down (90deg) while open.
             .child(
                 div().ml(px(4.)).mt(px(1.)).child(

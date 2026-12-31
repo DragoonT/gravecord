@@ -991,7 +991,7 @@ impl Root {
                                     .text_size(px(16.))
                                     .font_weight(FontWeight(600.))
                                     .text_color(color("--text-strong"))
-                                    .child(modal.role_name.clone()),
+                                    .child(crate::emoji_font::name(modal.role_name.clone())),
                             ),
                     )
                     .child(ch_list)

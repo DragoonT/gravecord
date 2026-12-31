@@ -762,7 +762,7 @@ impl Root {
                     .text_size(px(16.))
                     .text_color(color("--text-default"))
                     .child(icon("stage_channel", 16., "--text-default"))
-                    .child(div().min_w_0().child(name)),
+                    .child(div().min_w_0().child(crate::emoji_font::name(name))),
             )
             .child(
                 div()

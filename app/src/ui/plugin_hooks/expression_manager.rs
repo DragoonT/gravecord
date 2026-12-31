@@ -940,7 +940,7 @@ impl Root {
                         .whitespace_nowrap()
                         .text_size(px(font))
                         .text_color(color("--text-default"))
-                        .child(acronym)
+                        .child(crate::emoji_font::name(acronym))
                         .into_any_element(),
                 })
                 .on_click(cx.listener(move |this, _, _, cx| this.em_clone_into(id, cx)));

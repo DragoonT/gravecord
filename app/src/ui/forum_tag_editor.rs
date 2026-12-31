@@ -283,7 +283,7 @@ impl Root {
         } else if modal.emoji_id.is_none()
             && let Some(em) = modal.emoji_name.as_ref().filter(|s| !s.is_empty())
         {
-            SharedString::from(em.clone()).into_any_element()
+            crate::emoji_font::name(em.clone())
         } else {
             icon("pm_emoji", 16., "--icon-subtle").into_any_element()
         };

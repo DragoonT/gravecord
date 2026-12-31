@@ -977,7 +977,7 @@ impl Root {
                         )
                     })
                     .when(guild.is_some_and(|guild| guild.icon.is_none()), |this| {
-                        this.child(acronym)
+                        this.child(crate::emoji_font::name(acronym))
                     })
                     .when(guild.is_none() && dm_channel.is_some_and(|dm| self.stores.dm_recipient(dm).is_none()), |this| {
                         this.child(icon("roles_group", 16., "--channels-default"))
@@ -1002,7 +1002,7 @@ impl Root {
                                     .line_height(px(20.))
                                     .font_weight(FontWeight(600.))
                                     .text_color(color("--text-default"))
-                                    .child(name),
+                                    .child(crate::emoji_font::name(name)),
                             ),
                     )
                     .when(!place.is_empty(), |this| {
@@ -1011,7 +1011,7 @@ impl Root {
                                 .text_size(px(12.))
                                 .line_height(px(16.))
                                 .text_color(color("--text-default"))
-                                .child(place),
+                                .child(crate::emoji_font::name(place)),
                         )
                     }),
             )
@@ -1839,7 +1839,7 @@ impl Root {
                             .text_size(px(14.))
                             .line_height(px(18.))
                             .text_color(color("--text-muted"))
-                            .child(channel),
+                            .child(crate::emoji_font::name(channel)),
                     ),
             )
             .into_any_element();

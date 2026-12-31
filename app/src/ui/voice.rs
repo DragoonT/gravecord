@@ -1874,12 +1874,12 @@ impl Root {
                                                         cx.stop_propagation();
                                                     }),
                                                 )
-                                                .child(match guild {
+                                                .child(crate::emoji_font::name(match guild {
                                                     Some(guild) => {
                                                         format!("{channel} / {}", guild.name)
                                                     }
                                                     None => channel.clone(),
-                                                }),
+                                                })),
                                         )
                                         // Not in the pinned client: CallTimer (`plugin_hooks/call_timer.rs`).
                                         .children(call_timer),

@@ -634,7 +634,7 @@ impl Root {
                         .line_height(px(16.))
                         .flex()
                         .justify_center()
-                        .child(super::server_info::acronym(name))
+                        .child(crate::emoji_font::name(super::server_info::acronym(name)))
                         .into_any_element(),
                 ),
                 _ => None,

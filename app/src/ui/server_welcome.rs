@@ -323,7 +323,7 @@ impl Root {
             .when_some(picture.clone(), |this, picture| {
                 this.child(img(picture).size(px(size)).rounded(px(radius)))
             })
-            .when(picture.is_none(), |this| this.child(acronym))
+            .when(picture.is_none(), |this| this.child(crate::emoji_font::name(acronym)))
             .into_any_element()
     }
 
@@ -356,7 +356,7 @@ impl Root {
                 .items_center()
                 .gap(px(2.))
                 .child(icon(glyph, 12., "--text-default"))
-                .child(div().min_w_0().child(name.clone()))
+                .child(div().min_w_0().child(crate::emoji_font::name(name.clone())))
                 .into_any_element(),
             _ => div().child(dc_intl::tr(GONE)).into_any_element(),
         };
@@ -682,7 +682,7 @@ impl Root {
             .flex()
             .gap(px(6.))
             .child(dc_intl::tr("Welcome to"))
-            .child(name.to_owned());
+            .child(crate::emoji_font::name(name.to_owned()));
         if modal {
             return div()
                 .flex()
@@ -868,7 +868,7 @@ impl Root {
                                             .line_height(px(16.))
                                             .text_color(color("--text-default"))
                                             .child(icon(glyph, 12., "--text-default"))
-                                            .child(div().min_w_0().child(channel_name)),
+                                            .child(div().min_w_0().child(crate::emoji_font::name(channel_name))),
                                     ),
                             )
                             .child(icon("welcome_chevron", 24., "--text-strong"))

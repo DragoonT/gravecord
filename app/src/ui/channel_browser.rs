@@ -1140,7 +1140,7 @@ impl Root {
                                     .overflow_hidden()
                                     .text_ellipsis()
                                     .whitespace_nowrap()
-                                    .child(channel.name.clone()),
+                                    .child(crate::emoji_font::name(channel.name.clone())),
                             ),
                     )
                     .when(!subtitles.is_empty(), |row| {

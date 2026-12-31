@@ -237,7 +237,7 @@ impl Root {
                                         .text_size(px(12.))
                                         .line_height(px(16.))
                                         .text_color(color("--text-muted"))
-                                        .child(ch_name),
+                                        .child(crate::emoji_font::name(ch_name)),
                                 )
                             }),
                     ),

@@ -1043,7 +1043,7 @@ impl Root {
                                                             .flex_none()
                                                             .text_size(px(11.))
                                                             .text_color(color("--text-muted"))
-                                                            .child(format!("#{}", s.channel_name)),
+                                                            .child(crate::emoji_font::name(format!("#{}", s.channel_name))),
                                                     ),
                                             )
                                             .child(

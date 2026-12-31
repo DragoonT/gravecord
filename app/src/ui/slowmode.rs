@@ -331,7 +331,7 @@ pub(super) fn typing_row_layout(
 
 /// The typing sentence as one run of text (`.text_U9Tvvz > strong`: `--text-default`, semibold), so the ellipsis
 /// comes at the end of the whole line.
-pub(super) fn typing_text(runs: Vec<(String, Option<Box<str>>)>) -> gpui::StyledText {
+pub(super) fn typing_text(runs: Vec<(String, Option<Box<str>>)>) -> AnyElement {
     let mut text = String::new();
     let mut bold = Vec::new();
     for (run, tag) in runs {
@@ -341,7 +341,7 @@ pub(super) fn typing_text(runs: Vec<(String, Option<Box<str>>)>) -> gpui::Styled
             bold.push(start..text.len());
         }
     }
-    gpui::StyledText::new(text).with_highlights(bold.into_iter().map(|range| {
+    let bold = bold.into_iter().map(|range| {
         (
             range,
             gpui::HighlightStyle {
@@ -350,7 +350,8 @@ pub(super) fn typing_text(runs: Vec<(String, Option<Box<str>>)>) -> gpui::Styled
                 ..Default::default()
             },
         )
-    }))
+    });
+    crate::emoji_font::name_with(text, bold.collect())
 }
 
 /// Module 620014 `X`: the typing sentence's string for `count` people. One, two and three name them (`lJ9sZX`,

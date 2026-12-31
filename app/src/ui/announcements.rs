@@ -487,7 +487,7 @@ impl Root {
                                 .text_size(px(16.))
                                 .line_height(px(20.))
                                 .text_color(color("--text-default"))
-                                .child(name),
+                                .child(crate::emoji_font::name(name)),
                         )
                         .child(
                             div()
@@ -727,7 +727,7 @@ impl Root {
                             .line_height(px(18.))
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-default"))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     );
                 self.profile_trigger(
                     format!("access-overflow-user-{open_channel}-{uid}-{index}"),

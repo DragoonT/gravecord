@@ -329,7 +329,7 @@ impl Root {
                     .text_size(px(14.))
                     .line_height(px(18.))
                     .text_color(color("--text-strong"))
-                    .child(self.picker_name(user)),
+                    .child(crate::emoji_font::name(self.picker_name(user))),
             )
             .child(
                 div()
@@ -407,7 +407,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(self.picker_name(user)),
+                            .child(crate::emoji_font::name(self.picker_name(user))),
                     )
                     .child(
                         div()

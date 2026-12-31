@@ -2020,7 +2020,7 @@ impl Root {
                                 .line_height(px(24.))
                                 .font_weight(FontWeight(600.))
                                 .text_color(palette.token("--text-strong"))
-                                .child(user.display_name().to_owned()),
+                                .child(crate::emoji_font::name(user.display_name().to_owned())),
                         )
                         .child(
                             div()

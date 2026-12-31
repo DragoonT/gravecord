@@ -110,7 +110,7 @@ impl Root {
                             .size(px(16.))
                             .children(picture.map(|image| img(image).size_full().rounded(px(8.)))),
                     )
-                    .child(div().min_w(px(0.)).child(name)),
+                    .child(div().min_w(px(0.)).child(crate::emoji_font::name(name))),
             )
         }))
         .when(missing > 0, |list| {

@@ -584,7 +584,7 @@ impl Picture {
                 .line_height(px(side))
                 .font_weight(FontWeight(600.))
                 .text_color(color("--text-default"))
-                .child(letters.clone()),
+                .child(crate::emoji_font::name(letters.clone())),
             Picture::Glyph(name) => disc.flex().items_center().justify_center().child(icon(
                 name,
                 (side * 0.7).round(),
@@ -622,7 +622,7 @@ impl gpui::Render for DragPicture {
                 .truncate()
                 .text_size(px(12.))
                 .text_color(color("--text-default"))
-                .child(name)
+                .child(crate::emoji_font::name(name))
         });
         div()
             .max_w(px(190.))
@@ -1320,7 +1320,7 @@ impl Root {
                                 } else {
                                     "--text-default"
                                 }))
-                                .child(look.name.clone()),
+                                .child(crate::emoji_font::name(look.name.clone())),
                         ),
                 )
             })
@@ -1633,7 +1633,7 @@ impl Root {
                                         Self::channel_tab_picture(&look, 16., "--background-base-lower")
                                             .debug_selector(move || format!("ct-bm-picture-{bch}")),
                                     )
-                                    .child(bm.name.clone())
+                                    .child(crate::emoji_font::name(bm.name.clone()))
                                     .when(mentions > 0, |row| {
                                         row.child(
                                             div()

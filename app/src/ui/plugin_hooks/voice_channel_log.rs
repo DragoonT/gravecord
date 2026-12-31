@@ -552,7 +552,7 @@ impl Root {
                                 close_modal();
                                 this.open_full_profile(user, window, cx);
                             }))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .child(
                         div()

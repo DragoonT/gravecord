@@ -974,7 +974,7 @@ impl Root {
                                                         .child(
                                                             div()
                                                                 .text_color(color("--text-default"))
-                                                                .child(channel),
+                                                                .child(crate::emoji_font::name(channel)),
                                                         ),
                                                 )
                                                 // `guildSource_mWF9-i` (muted, 8px either side) around `sourceName_mWF9-i`.

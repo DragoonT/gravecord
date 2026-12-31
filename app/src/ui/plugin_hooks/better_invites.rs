@@ -173,7 +173,7 @@ impl Root {
                         .text_size(px(14.))
                         .line_height(px(18.))
                         .text_color(color("--text-subtle"))
-                        .child(headline),
+                        .child(crate::emoji_font::name(headline)),
                 )
                 .into_any_element(),
         )

@@ -887,7 +887,7 @@ impl Root {
                         div()
                             .font_weight(FontWeight(600.))
                             .text_color(color("--text-default"))
-                            .child(name.to_owned()),
+                            .child(crate::emoji_font::name(name.to_owned())),
                     )
                     .child(
                         div()
@@ -1226,7 +1226,7 @@ impl Root {
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
                             .when(opens, |name| name.hover(|style| style.underline()))
-                            .child(parent.name),
+                            .child(crate::emoji_font::name(parent.name)),
                     )
                     .when(opens, |parent| {
                         parent.on_click(cx.listener(move |this, _, _, cx| {

@@ -370,7 +370,7 @@ impl Root {
                         .overflow_hidden()
                         .text_ellipsis()
                         .whitespace_nowrap()
-                        .child(channel.name.clone()),
+                        .child(crate::emoji_font::name(channel.name.clone())),
                 )
                 .into_any_element(),
             None => dc_intl::t("q38/ae").into_any_element(),

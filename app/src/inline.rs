@@ -42,6 +42,8 @@ pub struct BoxStyle {
     pub group: Option<u64>,
     /// Whether a long box may wrap across lines (inline code spans).
     pub wrap: bool,
+    /// Whether the text is a name, whose emoji may be drawn as pictures (`ui::emoji_names`).
+    pub name: bool,
 }
 
 /// How opaque the selection is over a selected picture. Chromium paints a selected `<img>`'s selection rect over it
@@ -3145,14 +3147,25 @@ impl Element for Inline {
             } else {
                 point(px(0.), px(0.))
             };
-            let _ = shaped.as_ref().unwrap_or(&fragment.shaped).paint(
-                text_origin + wiggle_offset,
-                text_height,
-                TextAlign::Left,
-                None,
-                window,
-                cx,
-            );
+            let shaped = shaped.as_ref().unwrap_or(&fragment.shaped);
+            if piece.boxed.as_ref().is_some_and(|boxed| boxed.name) {
+                crate::ui::emoji_names::paint_line(
+                    shaped,
+                    text_origin + wiggle_offset,
+                    text_height,
+                    window,
+                    cx,
+                );
+            } else {
+                let _ = shaped.paint(
+                    text_origin + wiggle_offset,
+                    text_height,
+                    TextAlign::Left,
+                    None,
+                    window,
+                    cx,
+                );
+            }
             paint_decorations(piece, fragment, target, text_origin, text_height, window);
         }
     }

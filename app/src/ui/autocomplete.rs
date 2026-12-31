@@ -1427,7 +1427,7 @@ impl Root {
                         Some(rgb) => gpui::rgb(rgb).into(),
                         None => gpui::Hsla::from(color("--interactive-text-active")),
                     })
-                    .child(primary.to_owned()),
+                    .child(crate::emoji_font::name(primary.to_owned())),
             )
             .when(!secondary.is_empty(), |this| {
                 this.child(
@@ -1441,7 +1441,7 @@ impl Root {
                         .line_height(px(16.))
                         .font_weight(FontWeight(400.))
                         .text_color(color("--interactive-text-default"))
-                        .child(secondary),
+                        .child(crate::emoji_font::name(secondary)),
                 )
             })
             .into_any_element()

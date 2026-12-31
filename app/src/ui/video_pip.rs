@@ -1003,7 +1003,7 @@ impl Root {
                 .text_size(px(16.))
                 .line_height(px(20.))
                 .text_color(dark("--text-overlay-light"))
-                .child(user.display_name().to_owned())
+                .child(crate::emoji_font::name(user.display_name().to_owned()))
         });
         let controls_vis = super::motion::value(
             super::motion::key("video-pip:controls"),

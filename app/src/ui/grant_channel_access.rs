@@ -214,7 +214,7 @@ impl Root {
                                             .text_size(px(15.))
                                             .text_color(color("--text-default"))
                                             .child(icon(lock_icon, 16., "--icon-subtle"))
-                                            .child(modal.channel_name.clone()),
+                                            .child(crate::emoji_font::name(modal.channel_name.clone())),
                                     )
                                     .when(is_stage, |hdr| {
                                         hdr.child(
@@ -461,7 +461,7 @@ impl Root {
                                                                             .text_color(color(
                                                                                 "--text-strong",
                                                                             ))
-                                                                            .child(display),
+                                                                            .child(crate::emoji_font::name(display)),
                                                                     )
                                                                     .child(
                                                                         div()

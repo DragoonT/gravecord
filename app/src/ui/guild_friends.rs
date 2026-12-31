@@ -133,7 +133,7 @@ impl Root {
                 .text_center()
                 .text_size(px(14.))
                 .text_color(color("--text-muted"))
-                .child(subtitle.clone())
+                .child(crate::emoji_font::name(subtitle.clone()))
                 .into_any_element()
         } else {
             div()
@@ -292,7 +292,7 @@ impl Root {
                                                 div()
                                                     .text_size(px(13.))
                                                     .text_color(color("--text-muted"))
-                                                    .child(subtitle),
+                                                    .child(crate::emoji_font::name(subtitle)),
                                             ),
                                     )
                                     .child(

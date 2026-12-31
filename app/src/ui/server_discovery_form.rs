@@ -560,7 +560,7 @@ impl Root {
                             .text_size(px(14.))
                             .line_height(px(18.))
                             .text_color(color("--white"))
-                            .child(acronym),
+                            .child(crate::emoji_font::name(acronym)),
                     ),
             )
             .child(

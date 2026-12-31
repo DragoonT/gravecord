@@ -809,7 +809,7 @@ impl Root {
                                                 .text_size(px(13.))
                                                 .text_color(color("--text-muted"))
                                                 .truncate()
-                                                .child(modal.guild_name.clone()),
+                                                .child(crate::emoji_font::name(modal.guild_name.clone())),
                                         ),
                                 )
                                 .child(

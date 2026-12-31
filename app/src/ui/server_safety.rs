@@ -750,7 +750,7 @@ impl Root {
                             .text_size(px(16.))
                             .line_height(px(20.))
                             .text_color(color("--text-strong"))
-                            .child(format!("#{}", channel.name)),
+                            .child(crate::emoji_font::name(format!("#{}", channel.name))),
                     )
                     .when(selected, |this| {
                         this.child(icon("select_check", 20., "--text-brand"))

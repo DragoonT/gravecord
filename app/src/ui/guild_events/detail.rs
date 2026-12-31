@@ -250,7 +250,7 @@ impl Root {
                 .justify_center()
                 .text_size(px(10.))
                 .text_color(color("--white"))
-                .child(acronym)
+                .child(crate::emoji_font::name(acronym))
                 .into_any_element(),
         };
         let (place_icon, place) = self.event_place(event);
@@ -523,7 +523,7 @@ impl Root {
                             .line_height(px(20.))
                             .font_weight(FontWeight(500.))
                             .text_color(color("--text-default"))
-                            .child(name),
+                            .child(crate::emoji_font::name(name)),
                     )
                     .into_any_element()
             })

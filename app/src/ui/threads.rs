@@ -542,7 +542,7 @@ impl Root {
                                         .flex_1()
                                         .min_w(px(0.))
                                         .truncate()
-                                        .child(thread.name.clone()),
+                                        .child(crate::emoji_font::name(thread.name.clone())),
                                 )
                                 .children(self.channel_badges_for_thread(&thread, parent_nsfw, cx))
                                 .children(
@@ -1158,7 +1158,7 @@ impl Root {
                             .text_color(self.guild_author_color(owner.id, "--text-default"))
                             .child(self.role_named(&owner, owner.display_name().to_owned())),
                     )
-                    .when(!after.is_empty(), |row| row.child(div().flex_none().child(after)))
+                    .when(!after.is_empty(), |row| row.child(div().flex_none().child(crate::emoji_font::name(after))))
                     // `.bullet_yRVHqK`: `--background-mod-muted`, 8px each side.
                     .child(
                         div()
@@ -1341,7 +1341,7 @@ impl Root {
                                     .overflow_hidden()
                                     .whitespace_nowrap()
                                     .text_ellipsis()
-                                    .child(thread.name.clone()),
+                                    .child(crate::emoji_font::name(thread.name.clone())),
                             )
                             .children(parent_name.map(|name| {
                                 div()
@@ -1888,7 +1888,7 @@ impl Root {
                                 .min_w_0()
                                 .font_weight(FontWeight(500.))
                                 .text_color(color("--text-strong"))
-                                .child(message.author.display_name().to_owned()),
+                                .child(crate::emoji_font::name(message.author.display_name().to_owned())),
                         )
                         .child(
                             div()

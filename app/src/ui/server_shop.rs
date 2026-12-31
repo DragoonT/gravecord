@@ -316,7 +316,7 @@ impl Root {
                                 .font_weight(FontWeight(500.))
                                 .text_color(color("--text-default"))
                                 .truncate()
-                                .child(role_name.clone()),
+                                .child(crate::emoji_font::name(role_name.clone())),
                         ),
                 )
         });
@@ -1169,7 +1169,7 @@ impl Root {
                                     .min_w_0()
                                     .text_size(px(13.))
                                     .text_color(color("--text-muted"))
-                                    .child(format!("· {}", modal.guild_name)),
+                                    .child(crate::emoji_font::name(format!("· {}", modal.guild_name))),
                             ),
                     )
                     .child(
@@ -2482,7 +2482,7 @@ impl Root {
                                     .font_weight(FontWeight(700.))
                                     .text_color(color("--text-strong"))
                                     .truncate()
-                                    .child(title),
+                                    .child(crate::emoji_font::name(title)),
                             )
                             .child(
                                 div()

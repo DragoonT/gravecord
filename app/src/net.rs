@@ -129,6 +129,11 @@ pub enum Update {
     EmojiSheetReady,
     /// A `GVCELLS2` emoji cell pack vanished or failed validation while reading; rebuild with [`Request::EmojiSheet`].
     EmojiSheetStale,
+    /// Not in the pinned client: the pictures of emoji in names (places in `EMOJIS`) for [`Request::NameEmoji`].
+    NameEmoji {
+        look: u64,
+        pictures: Vec<(u16, image::RgbaImage)>,
+    },
     /// An event of the voice connection.
     /// An event of the voice connection with this number (`Request::VoiceConnect`): a connection that was replaced
     /// still reports its end, and that must not reach the call that replaced it.
@@ -249,6 +254,7 @@ impl Update {
             Self::Images(..) => "images",
             Self::EmojiSheetReady => "emoji sheet ready",
             Self::EmojiSheetStale => "emoji sheet stale",
+            Self::NameEmoji { .. } => "name emoji",
             Self::Voice(..) => "voice",
             Self::PushToTalk(..) => "push to talk",
             Self::RawMouseButton { .. } => "raw mouse button",
@@ -829,8 +835,12 @@ pub enum Request {
     },
     /// Prepares and indexes the picker's `GVCELLS2` emoji cell packs (answers with [`Update::EmojiSheetReady`]).
     EmojiSheet,
-    /// Reads only the requested `sprite:<index>` / `dsprite:<index>` cells from the indexed `GVCELLS2` packs.
+    /// Reads only the requested `sprite:<index>` / `dsprite:<index>` cells from the indexed `GVCELLS2` packs. An emoji
+    /// with another picture has a key of `emoji_sets::cell_key`.
     EmojiCells(Vec<String>),
+    /// Not in the pinned client: the pictures names show for these emoji (places in `EMOJIS`). `look` is the
+    /// `emoji_sets::generation` that asks.
+    NameEmoji { look: u64, emoji: Vec<u16> },
     /// The colored sprite the composer's emoji button shows while hovered, cut into 77 cells (keys
     /// `button-sprite:<index>`).
     EmojiButtonSprites,
@@ -1426,6 +1436,169 @@ async fn fetch_other_emoji(
         }
     }
     old
+}
+
+/// How long the emoji that are ready wait for more of them: a frame, as each batch redraws what shows them.
+const EMOJI_BATCH: std::time::Duration = std::time::Duration::from_millis(16);
+
+/// Not in the pinned client: the pictures the look in use has for `emoji` (places in `EMOJIS`), no larger than `side`,
+/// in batches as they are ready. The ones on disk need no wait; an emoji without another picture has Discord's.
+async fn emoji_pictures(
+    client: &dc_http::Client,
+    emoji: Vec<u16>,
+    side: u32,
+    send: impl Fn(Vec<(u16, image::RgbaImage)>) + Clone + Send + Sync + 'static,
+) {
+    use crate::ui::emoji_sets;
+    use futures_util::StreamExt as _;
+    let mut other = Vec::new();
+    let mut own = Vec::new();
+    for emoji in emoji {
+        let Some((key, url)) = emoji_sets::request(emoji) else {
+            continue;
+        };
+        match emoji_sets::wanted(&key, &url).filter(|wanted| !wanted.is_missing()) {
+            Some(wanted) => other.push((emoji, wanted)),
+            None => own.push(emoji),
+        }
+    }
+    let ready = send.clone();
+    let left = disk_cache_io(move || {
+        let mut left = Vec::new();
+        let mut batch = Vec::new();
+        let mut since = std::time::Instant::now();
+        for (emoji, wanted) in other {
+            let kept = crate::ui::start_cache::enabled()
+                .then(|| crate::ui::shop::art_cache::read_raw(&wanted.address))
+                .flatten()
+                .filter(|kept| wanted.pinned || !kept.stale);
+            match kept.and_then(|kept| emoji_sets::small(&kept.bytes, side)) {
+                Some(picture) => batch.push((emoji, picture)),
+                None => left.push(emoji),
+            }
+            if since.elapsed() >= EMOJI_BATCH && !batch.is_empty() {
+                ready(std::mem::take(&mut batch));
+                since = std::time::Instant::now();
+            }
+        }
+        let cells = sheet_emoji(&own);
+        left.extend(
+            own.into_iter()
+                .filter(|emoji| cells.iter().all(|(cell, _)| cell != emoji)),
+        );
+        batch.extend(
+            cells
+                .into_iter()
+                .map(|(emoji, cell)| (emoji, emoji_sets::cut(cell, side))),
+        );
+        if !batch.is_empty() {
+            ready(batch);
+        }
+        left
+    })
+    .await
+    .unwrap_or_default();
+    let size = left.len().max(1);
+    let mut waiting = left
+        .into_iter()
+        .map(|emoji| emoji_picture(client, emoji, side, &send))
+        .collect::<futures_util::stream::FuturesUnordered<_>>()
+        .ready_chunks(size);
+    while let Some(batch) = waiting.next().await {
+        let batch: Vec<_> = batch.into_iter().flatten().collect();
+        if !batch.is_empty() {
+            send(batch);
+            tokio::time::sleep(EMOJI_BATCH).await;
+        }
+    }
+}
+
+/// One of [`emoji_pictures`] that is not at hand: the other picture, or Discord's from its sheet or its own file.
+async fn emoji_picture(
+    client: &dc_http::Client,
+    emoji: u16,
+    side: u32,
+    send: &(impl Fn(Vec<(u16, image::RgbaImage)>) + Sync),
+) -> Option<(u16, image::RgbaImage)> {
+    use crate::ui::emoji_sets;
+    let (key, url) = emoji_sets::request(emoji)?;
+    let draw = |bytes: Vec<u8>| {
+        if let Some(picture) = emoji_sets::small(&bytes, side) {
+            send(vec![(emoji, picture)]);
+        }
+    };
+    let bytes = match other_emoji(client, &key, &url, &draw).await {
+        Some(bytes) => bytes,
+        None => {
+            let cell = disk_cache_io(move || sheet_emoji(&[emoji]).pop()).await;
+            if let Some((_, cell)) = cell.flatten() {
+                return Some((emoji, emoji_sets::cut(cell, side)));
+            }
+            discord_emoji(client, &key, &url).await?
+        }
+    };
+    tokio::task::spawn_blocking(move || Some((emoji, emoji_sets::small(&bytes, side)?)))
+        .await
+        .ok()
+        .flatten()
+}
+
+/// The file of Discord's picture `key` at `url`, kept on disk as every emoji's is.
+async fn discord_emoji(client: &dc_http::Client, key: &str, url: &str) -> Option<Vec<u8>> {
+    let lane = image_lane(key);
+    let keep = crate::ui::start_cache::enabled();
+    if keep {
+        let at = url.to_owned();
+        let kept = picture_disk_io(lane, key, url, move || {
+            crate::ui::shop::art_cache::read_raw(&at)
+        })
+        .await
+        .flatten();
+        if let Some(kept) = kept {
+            return Some(kept.bytes);
+        }
+    }
+    let _slot = image_slots(url).slot(lane, key, url).await;
+    let bytes = download_image(
+        client,
+        key,
+        url,
+        #[cfg(feature = "capture")]
+        std::time::Instant::now(),
+    )
+    .await
+    .inspect_err(|(error, _)| warn!("an emoji failed: {error}"))
+    .ok()?;
+    if keep {
+        let (at, written) = (url.to_owned(), bytes.clone());
+        save_to_disk_cache(move || {
+            crate::ui::shop::art_cache::write_raw(&at, &written);
+        });
+    }
+    Some(bytes)
+}
+
+/// The cells Discord's sheets have for `emoji`, from their packs on disk.
+fn sheet_emoji(emoji: &[u16]) -> Vec<(u16, image::RgbaImage)> {
+    let mut found = Vec::with_capacity(emoji.len());
+    for (diversity, prefix) in [(false, "sprite"), (true, "dsprite")] {
+        let cells: std::collections::HashMap<u32, u16> = emoji
+            .iter()
+            .filter_map(|&place| {
+                let emoji = &dc_tokens::emoji_data::EMOJIS[usize::from(place)];
+                let sprite = emoji.sprite.filter(|_| emoji.has_diversity == diversity)?;
+                Some((u32::from(sprite), place))
+            })
+            .collect();
+        let mut indices = cells.keys().copied().collect();
+        let mut loaded = Vec::new();
+        read_pack_cells_batch(diversity, prefix, &mut indices, &mut loaded);
+        found.extend(loaded.iter().filter_map(|(key, bytes)| {
+            let (_, index) = parse_cell_key(key)?;
+            Some((*cells.get(&index)?, crate::clipboard_image::decode(bytes)?))
+        }));
+    }
+    found
 }
 
 /// The HTTP status of a failed download, 0 when there was no answer.
@@ -2038,6 +2211,7 @@ impl Request {
             Request::Sprite { .. } => "Sprite",
             Request::EmojiSheet => "EmojiSheet",
             Request::EmojiCells(_) => "EmojiCells",
+            Request::NameEmoji { .. } => "NameEmoji",
             Request::EmojiButtonSprites => "EmojiButtonSprites",
         }
     }
@@ -2082,6 +2256,7 @@ impl Request {
             | Request::Sprite { .. }
             | Request::EmojiSheet
             | Request::EmojiCells(_)
+            | Request::NameEmoji { .. }
             | Request::EmojiButtonSprites => Inert::Allow,
             Request::Rest { method, route, .. }
             | Request::RestOnce { method, route, .. }
@@ -6233,7 +6408,40 @@ pub async fn run(token: Token, updates: mpsc::UnboundedSender<Update>, requests:
                     let _ = updates.send(Update::EmojiSheetReady);
                 });
             }
+            Request::NameEmoji { look, emoji } => {
+                let flight = InFlight::start();
+                tokio::spawn(async move {
+                    let _flight = flight;
+                    let side = crate::ui::emoji_sets::cell_side();
+                    emoji_pictures(&client, emoji, side, move |pictures| {
+                        let _ = updates.send(Update::NameEmoji { look, pictures });
+                    })
+                    .await;
+                });
+            }
             Request::EmojiCells(keys) => {
+                let other: std::collections::HashMap<u16, String> = keys
+                    .iter()
+                    .filter_map(|key| Some((crate::ui::emoji_sets::cell_emoji(key)?, key.clone())))
+                    .collect();
+                if !other.is_empty() {
+                    let (updates, client) = (updates.clone(), client.clone());
+                    let flight = InFlight::start();
+                    tokio::spawn(async move {
+                        let _flight = flight;
+                        let side = crate::ui::emoji_sets::cell_side();
+                        let emoji = other.keys().copied().collect();
+                        emoji_pictures(&client, emoji, side, move |pictures| {
+                            let cells = pictures.into_iter().filter_map(|(emoji, picture)| {
+                                let (width, height) = picture.dimensions();
+                                let cell = encode_rgba_bmp(&picture, width, height);
+                                Some((other.get(&emoji)?.clone(), cell))
+                            });
+                            let _ = updates.send(Update::Images(cells.collect()));
+                        })
+                        .await;
+                    });
+                }
                 let mut sprite = Vec::new();
                 let mut dsprite = Vec::new();
                 for key in &keys {
@@ -10813,7 +11021,7 @@ pub(crate) mod warm_page_replay_tests {
                 let head = String::from_utf8_lossy(&head[..read]).into_owned();
                 let path = head.split(' ').nth(1).unwrap_or_default().to_owned();
                 let (status, body) = match path.as_str() {
-                    "/fire.png" => ("200 OK", sent.clone()),
+                    "/fire.png" | "/1f525.png" => ("200 OK", sent.clone()),
                     "/page.png" => ("200 OK", b"<html>".to_vec()),
                     _ => ("404 Not Found", Vec::new()),
                 };
@@ -10827,6 +11035,27 @@ pub(crate) mod warm_page_replay_tests {
             }
         });
         (origin, paths, picture)
+    }
+
+    /// The picker and names have an emoji's other picture at the size they draw it, asked for once.
+    #[tokio::test]
+    async fn other_emoji_come_as_small_as_they_are_drawn() {
+        use crate::ui::emoji_sets::tests::Shown;
+        let (origin, paths, _) = serve_a_picture().await;
+        let _shown = Shown::at(&origin);
+        let fire = dc_tokens::emoji_data::EMOJIS
+            .iter()
+            .position(|emoji| emoji.surrogates == "\u{1f525}")
+            .unwrap() as u16;
+        let sizes = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen = sizes.clone();
+        super::emoji_pictures(&client(&origin), vec![fire], 40, move |pictures| {
+            let sizes = pictures.iter().map(|(emoji, picture)| (*emoji, picture.dimensions()));
+            seen.lock().unwrap().push(sizes.collect::<Vec<_>>());
+        })
+        .await;
+        assert_eq!(*sizes.lock().unwrap(), [[(fire, (40, 40))]]);
+        assert_eq!(*paths.lock().unwrap(), ["/1f525.png"]);
     }
 
     /// Another set's picture is drawn when it is there. Discord's is drawn for one that is not, and the set is not

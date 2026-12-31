@@ -1704,7 +1704,7 @@ impl Root {
                         .text_color(color("--text-default"))
                         .child(match guild_icon {
                             Some(image) => img(image).size(px(20.)).rounded(px(crate::ui::theme_radius(6.))).into_any_element(),
-                            None => div().child(acronym).into_any_element(),
+                            None => div().child(crate::emoji_font::name(acronym)).into_any_element(),
                         });
                     let chip = div()
                         .h(px(20.))

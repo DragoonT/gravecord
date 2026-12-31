@@ -9,6 +9,7 @@
 use dc_themes::EmojiRules;
 use dc_tokens::EmojiIndex;
 use dc_tokens::emoji_data::{CATEGORIES, EMOJIS};
+use image::RgbaImage;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -117,10 +118,6 @@ pub(crate) static SETS: &[EmojiSet] = &[
 ];
 
 impl EmojiSet {
-    fn of(id: &str) -> Option<&'static Self> {
-        SETS.iter().find(|set| set.id == id)
-    }
-
     /// The address of the picture of `emoji`, an index of `EMOJIS`. The set may have none there.
     fn address(&self, emoji: u16) -> String {
         let text = EMOJIS[usize::from(emoji)].surrogates;
@@ -167,9 +164,55 @@ fn category(emoji: u16) -> &'static str {
         .unwrap_or("people")
 }
 
+/// What is chosen in the settings.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Style {
+    /// Discord's pictures, and the system's emoji in names, as the official client draws them.
+    #[default]
+    Discord,
+    /// Discord's pictures in names too.
+    DiscordInNames,
+    /// A set, in names too.
+    Set(&'static EmojiSet),
+}
+
+const IN_NAMES: &str = "discord-in-names";
+
+impl Style {
+    pub(super) fn all() -> impl Iterator<Item = Self> {
+        [Self::Discord, Self::DiscordInNames]
+            .into_iter()
+            .chain(SETS.iter().map(Self::Set))
+    }
+
+    /// What it is kept as.
+    pub(super) fn id(self) -> &'static str {
+        match self {
+            Self::Discord => "discord",
+            Self::DiscordInNames => IN_NAMES,
+            Self::Set(set) => set.id,
+        }
+    }
+
+    fn of(id: &str) -> Self {
+        Self::all()
+            .find(|style| style.id() == id)
+            .unwrap_or_default()
+    }
+
+    pub(super) fn set(self) -> Option<&'static EmojiSet> {
+        match self {
+            Self::Set(set) => Some(set),
+            Self::Discord | Self::DiscordInNames => None,
+        }
+    }
+}
+
 /// The pictures in use: the theme's, and the chosen set's for the emoji the theme has none for.
 struct Look {
     set: Option<&'static EmojiSet>,
+    /// Names show pictures in place of the system's emoji.
+    in_names: bool,
     theme: Arc<EmojiRules>,
     index: EmojiIndex,
     /// The addresses that have no picture. They are not asked again while this look is in use.
@@ -202,18 +245,22 @@ impl Look {
 
 #[derive(Default)]
 struct State {
-    set: Option<&'static EmojiSet>,
+    style: Style,
     theme: Arc<EmojiRules>,
-    /// Made while a set or a theme is in use.
+    /// Made while another style than Discord's own or a theme is in use.
     look: Option<Arc<Look>>,
     generation: u64,
+    /// The device pixels an emoji of the picker covers.
+    cell_side: u32,
 }
 
 impl State {
     fn rebuild(&mut self) {
-        self.look = (self.set.is_some() || !self.theme.is_empty()).then(|| {
+        let in_names = self.style != Style::Discord;
+        self.look = (in_names || !self.theme.is_empty()).then(|| {
             Arc::new(Look {
-                set: self.set,
+                set: self.style.set(),
+                in_names,
                 theme: self.theme.clone(),
                 index: EmojiIndex::new(),
                 missing: Mutex::default(),
@@ -248,36 +295,79 @@ pub(super) fn generation() -> u64 {
     with_state(|state| state.generation)
 }
 
-/// The set kept from the last run.
+/// An emoji of the picker is drawn this large.
+pub(super) const CELL: f32 = 40.;
+/// The key of such an emoji with another picture: `cell:<generation>:<text>`.
+pub(super) const CELL_PREFIX: &str = "cell:";
+
+/// The window draws at `scale`: the cells are made for it.
+pub(super) fn set_scale(scale: f32) {
+    let side = (CELL * scale).ceil().clamp(CELL, 4. * CELL) as u32;
+    with_state(|state| {
+        if state.cell_side != side {
+            state.cell_side = side;
+            if state.look.is_some() {
+                state.generation += 1;
+            }
+        }
+    });
+}
+
+/// The side the pictures of the picker and of names are cut to.
+pub(crate) fn cell_side() -> u32 {
+    with_state(|state| state.cell_side).max(CELL as u32)
+}
+
+pub(super) fn cell_key(text: &str) -> String {
+    format!("{CELL_PREFIX}{}:{text}", generation())
+}
+
+/// The emoji of a [`cell_key`].
+pub(crate) fn cell_emoji(key: &str) -> Option<u16> {
+    let (_, text) = key.strip_prefix(CELL_PREFIX)?.split_once(':')?;
+    look()?.index.of_text(text)
+}
+
+/// The key and address of Discord's picture of `emoji`.
+pub(crate) fn request(emoji: u16) -> Option<(String, String)> {
+    let text = EMOJIS[usize::from(emoji)].surrogates;
+    let file = dc_tokens::emoji_file(text)?;
+    Some((
+        format!("emoji:{text}"),
+        format!("{}/assets/{file}", dc_proto::pin::WEBAPP_ORIGIN),
+    ))
+}
+
+/// The style kept from the last run.
 pub(crate) fn load() {
     let id = crate::storage::get(STORAGE_KEY);
     show(
         id.as_ref()
             .and_then(|id| id.as_str())
-            .and_then(EmojiSet::of),
+            .map(Style::of)
+            .unwrap_or_default(),
     );
 }
 
-fn show(set: Option<&'static EmojiSet>) {
+fn show(style: Style) {
     with_state(|state| {
-        if state.set != set {
-            state.set = set;
+        if state.style != style {
+            state.style = style;
             state.rebuild();
         }
     });
 }
 
-/// The chosen set, `None` for Discord's own.
-pub(super) fn chosen() -> Option<&'static EmojiSet> {
-    with_state(|state| state.set)
+pub(super) fn chosen() -> Style {
+    with_state(|state| state.style)
 }
 
-/// Shows `set` from now on and on the next start.
-pub(super) fn choose(set: Option<&'static EmojiSet>) {
-    show(set);
-    match set {
-        Some(set) => crate::storage::set(STORAGE_KEY, set.id.into()),
-        None => crate::storage::remove(STORAGE_KEY),
+/// Shows `style` from now on and on the next start.
+pub(super) fn choose(style: Style) {
+    show(style);
+    match style {
+        Style::Discord => crate::storage::remove(STORAGE_KEY),
+        _ => crate::storage::set(STORAGE_KEY, style.id().into()),
     }
 }
 
@@ -303,6 +393,21 @@ pub(super) fn replaces(text: &str) -> bool {
             .of_text(text)
             .is_some_and(|emoji| look.replaces(emoji))
     })
+}
+
+/// The emoji of names that have a picture, while the chosen style reaches names. A theme's pictures follow it there: on
+/// their own they stay out of names, as with the official client, where no rule reaches an emoji in plain text.
+pub(super) struct InNames(Arc<Look>);
+
+impl InNames {
+    /// The place in `EMOJIS` of the emoji `text`.
+    pub(super) fn emoji(&self, text: &str) -> Option<u16> {
+        self.0.index.of_text(text)
+    }
+}
+
+pub(super) fn in_names() -> Option<InNames> {
+    look().filter(|look| look.in_names).map(InNames)
 }
 
 /// The sheet the emoji button's faces are cut from, when it is not Discord's.
@@ -444,6 +549,27 @@ pub(crate) fn ready(bytes: Vec<u8>) -> Option<Vec<u8>> {
     Some(super::image_fit::fit(&bytes, SIDE).unwrap_or(bytes))
 }
 
+/// A picture or a drawing as pixels, no larger than `side`.
+pub(crate) fn small(bytes: &[u8], side: u32) -> Option<RgbaImage> {
+    super::burst_effects::emoji_picture(bytes).map(|picture| cut(picture, side))
+}
+
+/// `picture`, scaled down when it is larger than `side`.
+pub(crate) fn cut(picture: RgbaImage, side: u32) -> RgbaImage {
+    let (width, height) = picture.dimensions();
+    let longest = width.max(height);
+    if longest <= side {
+        return picture;
+    }
+    let part = |length: u32| (length * side).div_ceil(longest).max(1);
+    crate::pictures::resize(
+        &picture,
+        part(width),
+        part(height),
+        dc_media::scale::Filter::CatmullRom,
+    )
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -457,14 +583,27 @@ pub(crate) mod tests {
 
     impl Shown {
         pub(crate) fn new(id: &str) -> Self {
-            show(EmojiSet::of(id));
+            show(Style::of(id));
+            Self
+        }
+
+        /// A set whose pictures are at `<origin>/<code points>.png`.
+        pub(crate) fn at(origin: &str) -> Self {
+            show(Style::Set(Box::leak(Box::new(EmojiSet {
+                id: "test",
+                name: "Test",
+                names: Names::CodePoints,
+                before: format!("{origin}/").leak(),
+                after: ".png",
+                button: "",
+            }))));
             Self
         }
     }
 
     impl Drop for Shown {
         fn drop(&mut self) {
-            show(None);
+            show(Style::Discord);
             set_theme(&Arc::default());
         }
     }
@@ -568,7 +707,7 @@ pub(crate) mod tests {
         assert_eq!(fire.address, "https://pictures.test/fire.png");
         assert!(!fire.pinned);
         assert!(address(HEART).unwrap().contains("emoji-datasource-apple"));
-        show(None);
+        show(Style::Discord);
         assert_eq!(
             address(FIRE).as_deref(),
             Some("https://pictures.test/fire.png")
@@ -621,10 +760,33 @@ pub(crate) mod tests {
         let (key, url) = sample(None, FIRE).unwrap();
         assert_eq!(url, discord(FIRE));
         assert!(wanted(&key, &url).is_none());
-        let (key, url) = sample(EmojiSet::of("google"), FIRE).unwrap();
+        let (key, url) = sample(Style::of("google").set(), FIRE).unwrap();
         let google = wanted(&key, &url).unwrap();
         assert!(google.address.ends_with("/google/64/1f525.png"));
         assert!(google.is_current());
+    }
+
+    /// Only a style that says so reaches names: with the default, and with a theme alone, they stay plain text.
+    #[test]
+    fn names_follow_the_chosen_style() {
+        assert!(in_names().is_none());
+        let _shown = Shown::new("discord");
+        set_theme(&theme(FIRE, "https://pictures.test/fire.png"));
+        assert!(in_names().is_none());
+        set_theme(&Arc::default());
+        for style in Style::all().skip(1) {
+            assert_eq!(Style::of(style.id()), style);
+            show(style);
+            let names = in_names().unwrap();
+            let fire = names.emoji(FIRE).unwrap();
+            assert_eq!(EMOJIS[usize::from(fire)].surrogates, FIRE);
+            assert_eq!(names.emoji("a"), None);
+        }
+        show(Style::DiscordInNames);
+        assert_eq!(address(FIRE), None, "Discord's picture stays");
+        assert!(!replaces(FIRE));
+        assert_eq!(button_sheet(), None);
+        assert_eq!(Style::of("unknown"), Style::Discord);
     }
 
     #[test]
@@ -633,11 +795,11 @@ pub(crate) mod tests {
         let _shown = Shown::new("apple");
         assert_eq!(generation(), before + 1);
         let fire = wanted("emoji:\u{1f525}", &discord(FIRE)).unwrap();
-        show(EmojiSet::of("apple"));
+        show(Style::of("apple"));
         set_theme(&Arc::default());
         assert_eq!(generation(), before + 1);
         assert!(fire.is_current());
-        show(EmojiSet::of("google"));
+        show(Style::of("google"));
         assert_eq!(generation(), before + 2);
         assert!(!fire.is_current());
     }

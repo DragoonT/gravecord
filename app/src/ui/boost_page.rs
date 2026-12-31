@@ -1036,7 +1036,7 @@ impl Root {
                         .size(px(size - 2.))
                         .rounded(px(radius - 1.)),
                 ),
-                None => chip.child(acronym.clone()),
+                None => chip.child(crate::emoji_font::name(acronym.clone())),
             }
         };
 
@@ -1107,7 +1107,7 @@ impl Root {
                                             .child(
                                                 text(20., 24., 600., "--text-strong")
                                                     .text_color(gpui::rgb(0xffffff))
-                                                    .child(name.clone()),
+                                                    .child(crate::emoji_font::name(name.clone())),
                                             )
                                             .child(
                                                 div()

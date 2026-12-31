@@ -2068,7 +2068,7 @@ impl Root {
                 .line_height(px(10.))
                 .font_weight(FontWeight(500.))
                 .text_color(color("--text-strong"))
-                .child(guild.acronym())
+                .child(crate::emoji_font::name(guild.acronym()))
                 .into_any_element(),
         };
 
@@ -2110,7 +2110,7 @@ impl Root {
                                     .line_height(px(24.))
                                     .font_weight(FontWeight(500.))
                                     .text_color(color("--text-strong"))
-                                    .child(user.display_name().to_owned()),
+                                    .child(crate::emoji_font::name(user.display_name().to_owned())),
                             )
                             .child(
                                 div()

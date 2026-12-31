@@ -1020,14 +1020,14 @@ impl Root {
                                         .font_weight(FontWeight(600.))
                                         .text_color(onyx("--text-strong"))
                                         .truncate()
-                                        .child(entry.channel_name),
+                                        .child(crate::emoji_font::name(entry.channel_name)),
                                 )
                                 .child(
                                     div()
                                         .text_size(px(11.))
                                         .text_color(onyx("--text-muted"))
                                         .truncate()
-                                        .child(entry.guild_name),
+                                        .child(crate::emoji_font::name(entry.guild_name)),
                                 ),
                         ),
                 )

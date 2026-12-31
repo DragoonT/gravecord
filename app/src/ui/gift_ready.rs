@@ -895,7 +895,7 @@ impl Root {
                                                                                                 500.,
                                                                                                 "--text-default",
                                                                                             )
-                                                                                            .child(display),
+                                                                                            .child(crate::emoji_font::name(display)),
                                                                                         )
                                                                                         .child(
                                                                                             text(

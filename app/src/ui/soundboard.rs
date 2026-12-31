@@ -2293,7 +2293,7 @@ impl Root {
                             Some(picture) => {
                                 this.child(img(picture).size(px(32.)).rounded(px(8.)))
                             }
-                            None => this.child(acronym),
+                            None => this.child(crate::emoji_font::name(acronym)),
                         })
                         .into_any_element()
                 }

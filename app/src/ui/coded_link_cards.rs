@@ -1037,7 +1037,7 @@ impl Root {
                     .rounded(px(15.))
                     .object_fit(ObjectFit::Cover),
             ),
-            None => tile.child(acronym),
+            None => tile.child(crate::emoji_font::name(acronym)),
         }
     }
 
@@ -1087,16 +1087,16 @@ impl Root {
                 20.,
                 "--text-muted",
             ))
-            .child(div().ml(px(4.)).truncate().child(name))
+            .child(div().ml(px(4.)).truncate().child(crate::emoji_font::name(name)))
             .on_click(cx.listener(move |this, _, _, cx| join(this, cx)));
         let detail = div()
             .flex()
             .items_center()
             .overflow_hidden()
-            .child(dc_intl::format(
+            .child(crate::emoji_font::name(dc_intl::format(
                 "2wimj5",
                 &[("guildName", dc_intl::Arg::from(guild_name.as_str()))],
-            ))
+            )))
             .into_any_element();
         let button = ds_button(
             format!("coded-channel-join-{channel_id}"),
