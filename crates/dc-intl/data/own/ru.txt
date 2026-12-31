@@ -1703,6 +1703,11 @@ plugin.disable-cameras = По умолчанию отключает камеры
 plugin.discord-dev-banner = Включает баннер разработчика Discord с номером сборки
 plugin.discord-dev-banner.format = Формат баннера
 plugin.discord-dev-banner.format-about = Можно использовать \{buildChannel\}, \{buildNumber\}, \{buildHash\}, \{equicordVersion\}, \{equicordHash\}, \{equicordPlatform\}, \{clientName\}, \{clientVersion\}, \{newline\}.
+plugin.dont-control-me = Отменяет, когда кто-то отключает вам микрофон или звук на сервере, если у вас самих есть такое право. Не трогает то, что вы сделали сами, что было до входа и что случилось на трибуне, и прекращает до конца звонка, если это повторяется снова и снова.
+plugin.dont-control-me.undo-mute = Возвращать микрофон
+plugin.dont-control-me.undo-mute-about = Нужно право «Отключать участникам микрофон» в этом канале.
+plugin.dont-control-me.undo-deafen = Возвращать звук
+plugin.dont-control-me.undo-deafen-about = Нужно право «Отключать участникам звук» в этом канале.
 plugin.dont-round-my-timestamps = Всегда округляет относительное время вниз: 7,6 г. станет 7 г., а не 8
 plugin.download-all-attachments = Добавляет кнопку, чтобы скачать сразу все вложения сообщения.
 plugin.download-all-attachments.download-all-file-types = Все типы файлов
@@ -4142,6 +4147,8 @@ plugin.edit-users.bad-file = Не удалось прочитать это из�
 plugin.open-in-mpv.open = Открыть в mpv
 plugin.open-in-mpv.missing = mpv не найден. Он должен быть установлен и доступен через PATH.
 plugin.open-in-mpv.failed = Не удалось открыть mpv: {error}
+
+plugin.dont-control-me.stopped = DontControlMe больше не действует в этом звонке: вам снова и снова отключают микрофон или звук на сервере.
 
 # Features a plugin of the same name brings to other clients, after "{name} is built into gravecord:".
 plugins.native-roles = профили всегда показывают все роли участника

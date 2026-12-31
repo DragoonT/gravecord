@@ -736,6 +736,14 @@ pub enum Request {
         route: String,
         body: Option<Value>,
     },
+    /// [`Self::Rest`] for something nobody pressed: sent once, so a rate limit is an answer too
+    /// (`dc_http::Client::request_once`).
+    RestOnce {
+        key: String,
+        method: reqwest::Method,
+        route: String,
+        body: Option<Value>,
+    },
     RestWithCaptcha {
         key: Option<String>,
         method: reqwest::Method,
@@ -2014,6 +2022,7 @@ impl Request {
             Request::GuildSettings { .. } => "GuildSettings",
             Request::DmSettings { .. } => "DmSettings",
             Request::Rest { .. } => "Rest",
+            Request::RestOnce { .. } => "RestOnce",
             Request::RestWithCaptcha { .. } => "RestWithCaptcha",
             Request::RestWithContext { .. } => "RestWithContext",
             Request::SoundboardSounds { .. } => "SoundboardSounds",
@@ -2075,6 +2084,7 @@ impl Request {
             | Request::EmojiCells(_)
             | Request::EmojiButtonSprites => Inert::Allow,
             Request::Rest { method, route, .. }
+            | Request::RestOnce { method, route, .. }
             | Request::RestWithCaptcha { method, route, .. }
             | Request::RestWithContext { method, route, .. } => {
                 // `POST /channels/{id}/post-data` is how the official forum list reads post previews; it changes nothing.
@@ -2153,6 +2163,7 @@ impl Request {
     fn inert_route(&self) -> String {
         let (method, route) = match self {
             Request::Rest { method, route, .. }
+            | Request::RestOnce { method, route, .. }
             | Request::RestWithCaptcha { method, route, .. }
             | Request::RestWithContext { method, route, .. } => {
                 (method.as_str(), route.as_str())
@@ -2217,7 +2228,8 @@ pub(crate) fn inert_refuses(request: &Request, updates: &mpsc::UnboundedSender<U
         Request::Rest { key, .. }
         | Request::RestWithCaptcha { key, .. }
         | Request::RestWithContext { key, .. } => key.clone(),
-        Request::RestForm { key, .. }
+        Request::RestOnce { key, .. }
+        | Request::RestForm { key, .. }
         | Request::CreatePost { key, .. }
         | Request::CommandWithFiles { key, .. } => Some(key.clone()),
         _ => None,
@@ -4979,6 +4991,24 @@ pub async fn run(token: Token, updates: mpsc::UnboundedSender<Update>, requests:
                     None,
                     None,
                 );
+            }
+            Request::RestOnce {
+                key,
+                method,
+                route,
+                body,
+            } => {
+                let (client, updates) = (Arc::clone(&client), updates.clone());
+                tokio::spawn(async move {
+                    let body = match client.request_once(method, &route, body.as_ref()).await {
+                        Ok(value) => json!({"ok": true, "status": 200, "body": value}),
+                        Err(error) => {
+                            warn!("{} failed: {error}", dc_http::redact::url(&route));
+                            rest_failure_report(&error)
+                        }
+                    };
+                    let _ = updates.send(Update::Fetched { key, body });
+                });
             }
             Request::RestWithCaptcha {
                 key,
@@ -9623,6 +9653,60 @@ mod preview_tests {
                 .get("description")
                 .is_none()
         );
+    }
+}
+
+#[cfg(test)]
+mod request_once_tests {
+    use super::rest_failure_report;
+    use serde_json::json;
+
+    /// The server closes after its first answer: a second request would end in a transport error.
+    #[tokio::test]
+    async fn a_request_made_once_reports_the_first_rate_limit() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let host = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            drop(listener);
+            let mut seen = Vec::new();
+            let mut buffer = [0_u8; 4096];
+            while !String::from_utf8_lossy(&seen).contains(r#"{"mute":false}"#) {
+                match stream.read(&mut buffer).await {
+                    Ok(0) | Err(_) => break,
+                    Ok(read) => seen.extend_from_slice(&buffer[..read]),
+                }
+            }
+            let body = r#"{"message":"You are being rate limited.","retry_after":0.01,"global":false}"#;
+            let answer = format!(
+                "HTTP/1.1 429 Too Many Requests\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(answer.as_bytes()).await.unwrap();
+            let _ = stream.shutdown().await;
+            String::from_utf8_lossy(&seen).into_owned()
+        });
+        let client = dc_http::Client::new(
+            dc_proto::secrets::Token::new("fixture"),
+            dc_proto::identity::Identity::new(),
+        )
+        .unwrap()
+        .with_api_base(format!("http://{address}/api/v9"));
+        let error = client
+            .request_once(
+                reqwest::Method::PATCH,
+                "/guilds/1/members/2",
+                Some(&json!({"mute": false})),
+            )
+            .await
+            .unwrap_err();
+        let report = rest_failure_report(&error);
+        assert_eq!(report["ok"], false);
+        assert_eq!(report["rate_limited"], true, "{error:?}");
+        assert_eq!(report["retry_after"], 0.01);
+        let seen = host.await.unwrap();
+        assert!(seen.starts_with("PATCH /api/v9/guilds/1/members/2 HTTP/1.1"), "{seen}");
     }
 }
 

@@ -3106,6 +3106,8 @@ pub struct Root {
     copied_file_attachment: Option<(Id, Instant)>,
     /// Friend currently followed by FollowVoiceUser.
     followed_voice_user: Option<crate::plugins::follow_voice_user::FollowedTarget>,
+    /// What DontControlMe took back lately (`plugin_hooks/dont_control_me.rs`).
+    dont_control_me: plugin_hooks::dont_control_me::Watch,
     pub ready: bool,
     /// Bounded automatic retry count per channel after `Update::MessagesFailed`.
     messages_retry_attempts: HashMap<Id, u8>,
@@ -3829,6 +3831,7 @@ impl Root {
             bms_requested: HashSet::new(),
             copied_file_attachment: None,
             followed_voice_user: None,
+            dont_control_me: Default::default(),
             ready: false,
             messages_retry_attempts: HashMap::new(),
             hydrated_from_cache: false,
@@ -4404,6 +4407,9 @@ impl Root {
                             .and_then(|uid| self.voice_channel_log_snapshot_from_store(uid))
                     })
                     .flatten();
+                let control_before = (name == "VOICE_STATE_UPDATE")
+                    .then(|| self.dont_control_me_before(&data))
+                    .flatten();
                 let ready_prev_place = (name == "READY"
                     && (self.hydrated_from_cache || self.stores.current_user.is_some()))
                 .then_some((self.guild, self.channel));
@@ -4667,6 +4673,10 @@ impl Root {
                     self.status_while_active_sync(cx);
                     // Not in the pinned client: the VoiceStats plugin (`plugin_hooks/voice_stats.rs`).
                     self.voice_stats_observe(cx);
+                    // Not in the pinned client: DontControlMe (`plugin_hooks/dont_control_me.rs`).
+                    if let Some(before) = control_before {
+                        self.dont_control_me_observe(before, &data, cx);
+                    }
                     // Not in the pinned client: FollowVoiceUser (`plugin_hooks/follow_voice_user.rs`).
                     self.follow_voice_user_observe(&data, cx);
                 }
@@ -5439,6 +5449,10 @@ impl Root {
                     return;
                 }
                 if self.spotify_metadata_fetched(&key, &body, cx) {
+                    return;
+                }
+                // Not in the pinned client: DontControlMe's answers (`plugin_hooks/dont_control_me.rs`).
+                if self.dont_control_me_answered(&key, &body) {
                     return;
                 }
                 // Not in the pinned client: WhoReacted's reactors join the users (`plugin_hooks/who_reacted.rs`).

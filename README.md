@@ -256,7 +256,7 @@ authors and to everyone who contributed to the two projects:
 - [Equicord](https://github.com/Equicord/Equicord): Copyright (c) Equicord contributors (a fork of Vencord),
   GPL-3.0-or-later.
 
-**Coverage:** 343 plugins are ported, and PasscodeLock is one of gravecord's own. 10 more are things gravecord already does without a plugin, and 2 are
+**Coverage:** 343 plugins are ported, and PasscodeLock and DontControlMe are gravecord's own. 10 more are things gravecord already does without a plugin, and 2 are
 planned and not listed here. [PLUGINS.md](PLUGINS.md) has the full status table, with each plugin's source and settings.
 Plugin names are the ones the Plugins page shows. Plugins marked † can reach a site outside Discord once turned on; [PRIVACY.md](PRIVACY.md) says what each one sends.
 
@@ -342,6 +342,7 @@ Plugin names are the ones the Plugins page shows. Plugins marked † can reach a
 | DisableCallIdle | Vencord | Nuckyz | Stops a DM call from disconnecting you after three minutes alone. |
 | DisableCameras | Equicord | Joona | Prevents joining or accepting calls from turning your camera on by default. |
 | DiscordDevBanner | Equicord | krystalskullofficial, thororen | Displays a customizable build info banner at the top of the window. |
+| DontControlMe | gravecord | | Takes it back when someone server mutes or deafens you, if you have the permission for that yourself. Moves and disconnects stay. |
 | DontRoundMyTimestamps | Vencord | Lexi | Rounds relative times down, so 7.6 years reads 7 years. |
 | DownloadAllAttachments | Equicord | dhopcs, sprxsheep | A hover bar button that saves every attachment of a message at once. |
 | DraftNavigator | Equicord | rot | Search unsent channel and DM drafts, preview text, and jump directly to them. |

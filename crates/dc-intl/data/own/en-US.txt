@@ -1704,6 +1704,11 @@ plugin.disable-cameras = Disables cameras in a call by default
 plugin.discord-dev-banner = Enables the Discord developer banner, in which displays the build-ID
 plugin.discord-dev-banner.format = Banner Format
 plugin.discord-dev-banner.format-about = Format string supporting \{buildChannel\}, \{buildNumber\}, \{buildHash\}, \{equicordVersion\}, \{equicordHash\}, \{equicordPlatform\}, \{clientName\}, \{clientVersion\}, \{newline\}.
+plugin.dont-control-me = Takes it back when someone server mutes or server deafens you, if you have the permission for that yourself. It leaves a mute alone that you gave yourself, had before you joined or got in a Stage, and stops for the call when it keeps coming back.
+plugin.dont-control-me.undo-mute = Undo Server Mutes
+plugin.dont-control-me.undo-mute-about = Needs the Mute Members permission in the channel.
+plugin.dont-control-me.undo-deafen = Undo Server Deafens
+plugin.dont-control-me.undo-deafen-about = Needs the Deafen Members permission in the channel.
 plugin.dont-round-my-timestamps = Always rounds relative timestamps down, so 7.6y becomes 7y instead of 8y
 plugin.download-all-attachments = Adds a popover button to download all attachments in a message at once.
 plugin.download-all-attachments.download-all-file-types = All file types
@@ -4143,6 +4148,9 @@ plugin.edit-users.bad-file = This image could not be read.
 plugin.open-in-mpv.open = Open in mpv
 plugin.open-in-mpv.missing = mpv was not found. It has to be installed and in PATH.
 plugin.open-in-mpv.failed = Failed to open mpv: {error}
+
+# DontControlMe: what it says once when it gives up for a call.
+plugin.dont-control-me.stopped = DontControlMe stopped for this call: you keep getting server muted or deafened.
 
 # Features a plugin of the same name brings to other clients, after "{name} is built into gravecord:".
 plugins.native-roles = profiles always show every role a member has

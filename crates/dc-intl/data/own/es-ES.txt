@@ -1704,6 +1704,11 @@ plugin.disable-cameras = Desactiva las cámaras de la llamada de forma predeterm
 plugin.discord-dev-banner = Activa la barra de desarrollador de Discord, que muestra el ID de compilación
 plugin.discord-dev-banner.format = Formato de la barra
 plugin.discord-dev-banner.format-about = Admite \{buildChannel\}, \{buildNumber\}, \{buildHash\}, \{equicordVersion\}, \{equicordHash\}, \{equicordPlatform\}, \{clientName\}, \{clientVersion\}, \{newline\}.
+plugin.dont-control-me = Lo deshace cuando alguien te silencia o te ensordece en el servidor, si tú también tienes ese permiso. No toca lo que hiciste tú, lo que ya tenías antes de entrar ni lo de un canal de escenario, y deja de actuar en la llamada si se repite una y otra vez.
+plugin.dont-control-me.undo-mute = Deshacer silencios del servidor
+plugin.dont-control-me.undo-mute-about = Necesita el permiso «Silenciar miembros» en el canal.
+plugin.dont-control-me.undo-deafen = Deshacer ensordecimientos del servidor
+plugin.dont-control-me.undo-deafen-about = Necesita el permiso «Ensordecer miembros» en el canal.
 plugin.dont-round-my-timestamps = Redondea siempre hacia abajo los tiempos relativos: 7,6 años son 7 y no 8
 plugin.download-all-attachments = Añade un botón para descargar de una vez todos los archivos adjuntos de un mensaje.
 plugin.download-all-attachments.download-all-file-types = Todos los tipos de archivo
@@ -4143,6 +4148,8 @@ plugin.edit-users.bad-file = No se ha podido leer esta imagen.
 plugin.open-in-mpv.open = Abrir en mpv
 plugin.open-in-mpv.missing = No se ha encontrado mpv. Debe estar instalado y en el PATH.
 plugin.open-in-mpv.failed = No se ha podido abrir mpv: {error}
+
+plugin.dont-control-me.stopped = DontControlMe ha parado en esta llamada: te silencian o ensordecen en el servidor una y otra vez.
 
 # Features a plugin of the same name brings to other clients, after "{name} is built into gravecord:".
 plugins.native-roles = los perfiles muestran siempre todos los roles de un miembro

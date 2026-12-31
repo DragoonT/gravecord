@@ -253,11 +253,38 @@ pub(super) fn member_patch_keyed(
     }
 }
 
+/// [`member_patch_keyed`], sent once whatever the answer is.
+pub(super) fn member_patch_once(
+    guild: Id,
+    user: Id,
+    field: &str,
+    value: Value,
+    key: String,
+) -> Request {
+    match member_patch(guild, user, field, value) {
+        Request::Rest {
+            method,
+            route,
+            body,
+            ..
+        } => Request::RestOnce {
+            key,
+            method,
+            route,
+            body,
+        },
+        other => other,
+    }
+}
+
 pub(super) fn member_patch(guild: Id, user: Id, field: &str, value: Value) -> Request {
     // Not in the pinned client: RelationshipNotifier's `removeRole` (`plugin_hooks/relationship_notifier.rs`).
     if field == "roles" {
         super::plugin_hooks::relationship_roles_set(guild, user, &value);
     }
+    // Not in the pinned client: a mute asked for here is not one DontControlMe takes back
+    // (`plugin_hooks/dont_control_me.rs`).
+    super::plugin_hooks::dont_control_me::asked(guild, user, field, &value);
     Request::Rest {
         key: None,
         method: reqwest::Method::PATCH,

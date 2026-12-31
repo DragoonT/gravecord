@@ -4592,6 +4592,29 @@ pub(crate) const DEFS: &[Def] = &[
         }],
     },
     Def {
+        id: "DontControlMe",
+        name: "DontControlMe",
+        description: "Takes it back when someone server mutes or server deafens you, if you have the permission for that yourself. It leaves a mute alone that you gave yourself, had before you joined or got in a Stage, and stops for the call when it keeps coming back.",
+        origin: Origin::Gravecord,
+        source: "",
+        authors: &[],
+        default_on: false,
+        settings: &[
+            Setting {
+                key: "undoMute",
+                label: "Undo Server Mutes",
+                description: "Needs the Mute Members permission in the channel.",
+                kind: Kind::Switch { default: true },
+            },
+            Setting {
+                key: "undoDeafen",
+                label: "Undo Server Deafens",
+                description: "Needs the Deafen Members permission in the channel.",
+                kind: Kind::Switch { default: true },
+            },
+        ],
+    },
+    Def {
         id: "DontRoundMyTimestamps",
         name: "DontRoundMyTimestamps",
         description: "Always rounds relative timestamps down, so 7.6y becomes 7y instead of 8y",

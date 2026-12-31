@@ -160,6 +160,7 @@ pub(crate) fn tags_for(id: &str) -> &'static [PluginTag] {
         "DisableCallIdle" => &[Voice, Utility],
         "DisableCameras" => &[Appearance, Customisation, Media, Privacy],
         "DiscordDevBanner" => &[Appearance, Console, Developers],
+        "DontControlMe" => &[Servers, Utility, Voice],
         "DontRoundMyTimestamps" => &[Appearance, Utility],
         "DownloadAllAttachments" => &[Utility, Chat],
         "DraftNavigator" => &[Chat, Utility],
