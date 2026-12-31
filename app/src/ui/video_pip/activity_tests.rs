@@ -17,7 +17,7 @@ const MAX: (f32, f32) = (1400., 1200.);
 fn floating(app: &mut TestAppContext) -> (Entity<Root>, &mut VisualTestContext) {
     let (root, cx) = root(app);
     root.update(cx, |root, cx| {
-        root.video_pip.place = Some((Corner::BottomRight, [WIDTH; 2]));
+        root.video_pip.place.set(Some((Corner::BottomRight, [WIDTH; 2])));
         enter(root, 500, VOICE, cx);
         root.script_activity_demo("", cx);
         // An address draws the page's box. Without an account no page is made for it.
