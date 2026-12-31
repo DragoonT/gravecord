@@ -116,6 +116,18 @@ pub(super) fn arrived(look: u64, arrived: Vec<(u16, image::RgbaImage)>) -> bool 
     })
 }
 
+/// Whether a drawn name asked for every emoji of `text`.
+#[cfg(all(test, feature = "capture"))]
+pub(in crate::ui) fn asked_for(text: &str) -> bool {
+    let emoji = emoji_of(text).unwrap_or_default();
+    PICTURES.with_borrow(|pictures| {
+        !emoji.is_empty()
+            && emoji
+                .iter()
+                .all(|(_, one)| pictures.known.contains_key(one))
+    })
+}
+
 /// The pictures held and their bytes.
 pub(super) fn size_held() -> (usize, usize) {
     PICTURES.with_borrow(|pictures| {
