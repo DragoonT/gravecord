@@ -1985,6 +1985,11 @@ plugin.disable-cameras = Aramalarda kameraları varsayılan olarak kapatır
 plugin.discord-dev-banner = Derleme numarasını gösteren Discord geliştirici afişini açar
 plugin.discord-dev-banner.format = Afiş biçimi
 plugin.discord-dev-banner.format-about = Şunları destekleyen biçim metni: \{buildChannel\}, \{buildNumber\}, \{buildHash\}, \{equicordVersion\}, \{equicordHash\}, \{equicordPlatform\}, \{clientName\}, \{clientVersion\}, \{newline\}.
+plugin.dont-control-me = Biri seni sunucuda susturduğunda veya sağırlaştırdığında, bunun için senin de iznin varsa geri alır. Kendi yaptığına, katılmadan önce var olana ve sahne kanalında olana dokunmaz; sürekli tekrarlanırsa o arama için durur.
+plugin.dont-control-me.undo-mute = Sunucu susturmasını geri al
+plugin.dont-control-me.undo-mute-about = Kanalda Üyeleri Sustur izni gerekir.
+plugin.dont-control-me.undo-deafen = Sunucu sağırlaştırmasını geri al
+plugin.dont-control-me.undo-deafen-about = Kanalda Üyeleri Sağırlaştır izni gerekir.
 plugin.dont-round-my-timestamps = Göreli tarihleri hep aşağı yuvarlar, böylece 7,6 yıl 8 yerine 7 yıl olur
 plugin.download-all-attachments = Bir mesajdaki bütün ekleri tek seferde indiren bir düğme ekler.
 plugin.download-all-attachments.download-all-file-types = Bütün dosya türleri
@@ -4419,6 +4424,8 @@ plugin.edit-users.bad-file = Bu görsel okunamadı.
 plugin.open-in-mpv.open = mpv'de aç
 plugin.open-in-mpv.missing = mpv bulunamadı. Yüklü ve PATH içinde olması gerekir.
 plugin.open-in-mpv.failed = mpv açılamadı: {error}
+
+plugin.dont-control-me.stopped = DontControlMe bu arama için durdu: sunucuda sürekli susturuluyor veya sağırlaştırılıyorsun.
 
 plugins.native-roles = profiller bir üyenin bütün rollerini her zaman gösterir
 plugins.native-settings = ayarlar hiçbir şey yüklemeden hemen açılır

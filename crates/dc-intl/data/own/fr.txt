@@ -1703,6 +1703,11 @@ plugin.disable-cameras = Désactive les caméras d'un appel par défaut
 plugin.discord-dev-banner = Active la bannière développeur de Discord, qui affiche l'identifiant de build
 plugin.discord-dev-banner.format = Format de la bannière
 plugin.discord-dev-banner.format-about = Accepte \{buildChannel\}, \{buildNumber\}, \{buildHash\}, \{equicordVersion\}, \{equicordHash\}, \{equicordPlatform\}, \{clientName\}, \{clientVersion\}, \{newline\}.
+plugin.dont-control-me = Annule la coupure quand quelqu'un coupe ton micro ou ton son sur le serveur, si tu as toi-même cette permission. Ce que tu as coupé toi-même, ce qui l'était avant ton arrivée ou dans un salon de conférence ne change pas, et le plugin s'arrête pour l'appel si ça recommence sans cesse.
+plugin.dont-control-me.undo-mute = Rétablir le micro coupé par le serveur
+plugin.dont-control-me.undo-mute-about = Demande la permission « Rendre les membres muets » dans le salon.
+plugin.dont-control-me.undo-deafen = Rétablir le son coupé par le serveur
+plugin.dont-control-me.undo-deafen-about = Demande la permission « Mettre en sourdine des membres » dans le salon.
 plugin.dont-round-my-timestamps = Arrondit toujours les durées relatives vers le bas : 7,6 ans donne 7 ans et non 8
 plugin.download-all-attachments = Ajoute un bouton pour télécharger toutes les pièces jointes d'un message d'un coup.
 plugin.download-all-attachments.download-all-file-types = Tous les types de fichiers
@@ -4142,6 +4147,8 @@ plugin.edit-users.bad-file = Impossible de lire cette image.
 plugin.open-in-mpv.open = Ouvrir dans mpv
 plugin.open-in-mpv.missing = mpv est introuvable. Il doit être installé et dans le PATH.
 plugin.open-in-mpv.failed = Impossible d'ouvrir mpv : {error}
+
+plugin.dont-control-me.stopped = DontControlMe s'est arrêté pour cet appel : le serveur te coupe le micro ou le son sans cesse.
 
 # Features a plugin of the same name brings to other clients, after "{name} is built into gravecord:".
 plugins.native-roles = les profils affichent toujours tous les rôles d'un membre

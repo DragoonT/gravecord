@@ -47,6 +47,7 @@ pub(in crate::ui) mod declutter;
 pub(in crate::ui) mod decode_base64;
 pub(in crate::ui) mod dialogs;
 pub(in crate::ui) mod discord_dev_banner;
+pub(in crate::ui) mod dont_control_me;
 pub(in crate::ui) mod drag_favorite_emotes;
 pub(in crate::ui) mod draft_navigator;
 pub(in crate::ui) mod dragify;

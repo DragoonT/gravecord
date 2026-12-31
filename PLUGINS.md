@@ -24,6 +24,12 @@ port in a native client, or was removed upstream.
 gravecord's own plugins have no original and are not in the list: PasscodeLock (`app/src/plugins/passcode_lock.rs`
 and `app/src/ui/plugin_hooks/passcode_lock.rs`, tests in both) asks for a 6 digit PIN before the app can be used.
 
+DontControlMe (`app/src/ui/plugin_hooks/dont_control_me.rs`, tests in it) has the name of a third-party Vencord plugin and
+is written for gravecord. It lifts a server mute or a server deafen somebody else gives the account in a call here, with a
+switch for each, when the account has the permission for it in that channel. Each request is sent once. Moves and
+disconnects stay, as do mutes the account asked for in this client, had before it joined or got in a Stage. The fourth
+within a minute in one server, a refusal or a rate limit ends it for the call.
+
 HideUserPresence (`app/src/ui/plugin_hooks/hide_user_presence.rs`, tests in it)
 shows selected users as offline locally and hides their activities. The user and DM menus share the Hidden Users
 list. Turning off Show Presence Button leaves the list editable in the plugin settings.
