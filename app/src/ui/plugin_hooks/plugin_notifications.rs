@@ -610,8 +610,8 @@ mod window_tests {
     /// A card's title and text hold names: their emoji are drawn in the chosen style.
     #[test]
     fn a_card_draws_its_names_in_the_chosen_style() {
-        let _shown = Shown::new("apple");
         in_a_guild(one_channel(), |root, cx, _| {
+            let _shown = Shown::new("apple");
             root.update(cx, |root, cx| {
                 let card = Notification {
                     title: "River \u{1f308}".into(),
