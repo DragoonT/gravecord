@@ -988,7 +988,13 @@ impl Root {
         self.own_stream_active() || self.streamer_hides_personal()
     }
 
-    fn channel_tab_look(&self, tab: &TabItem, cfg: &Cfg, cx: &mut Context<Self>) -> Look {
+    fn channel_tab_look(
+        &self,
+        guild: Option<Id>,
+        channel: Id,
+        cfg: &Cfg,
+        cx: &mut Context<Self>,
+    ) -> Look {
         let mut picture = |(key, url): (String, String), glyph: &'static str| {
             if let Some(image) = self.images.get(&key) {
                 return Picture::Image(image.clone());
@@ -996,8 +1002,8 @@ impl Root {
             self.want_image(key, url, cx);
             Picture::Glyph(glyph)
         };
-        let label = || SharedString::from(channel_label(self, tab.guild_id, tab.channel_id));
-        if let Some(guild) = tab.guild_id.and_then(|id| self.stores.guild(id)) {
+        let label = || SharedString::from(channel_label(self, guild, channel));
+        if let Some(guild) = guild.and_then(|id| self.stores.guild(id)) {
             return Look {
                 name: label(),
                 server: Some(guild.name.clone()),
@@ -1009,10 +1015,7 @@ impl Root {
                         || Picture::Letters(guild.acronym().into()),
                         Picture::Image,
                     ),
-                glyph: Some(super::super::desktop_tabs::channel_glyph(
-                    guild,
-                    tab.channel_id,
-                )),
+                glyph: Some(super::super::desktop_tabs::channel_glyph(guild, channel)),
                 status: None,
             };
         }
@@ -1020,7 +1023,7 @@ impl Root {
             .stores
             .private_channels
             .iter()
-            .find(|dm| dm.id == tab.channel_id);
+            .find(|dm| dm.id == channel);
         if let Some(group) = dm.filter(|dm| dm.kind == 3) {
             return Look {
                 name: self.private_channel_name(group).into(),
@@ -1125,7 +1128,7 @@ impl Root {
     ) -> AnyElement {
         const BEHIND: &str = "--background-base-lowest";
         let id = tab.id;
-        let look = self.channel_tab_look(tab, cfg, cx);
+        let look = self.channel_tab_look(tab.guild_id, tab.channel_id, cfg, cx);
         // Two pixels above and below hold what stands out of the picture.
         let side = sizes.height - 4.;
         let mark = div()
@@ -1224,7 +1227,7 @@ impl Root {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let id = tab.id;
-        let look = self.channel_tab_look(tab, cfg, cx);
+        let look = self.channel_tab_look(tab.guild_id, tab.channel_id, cfg, cx);
         let side = (sizes.height - 8.).clamp(12., 24.);
         let compact = tab.compact && !(selected && cfg.compact_auto_expand_selected);
         let full = sizes.width;
@@ -1598,7 +1601,10 @@ impl Root {
                             };
                             let bch = bm.channel_id;
                             let bg = bm.guild_id;
-                            let mentions = self.stores.read_states.mentions(bch);
+                            let look = self.channel_tab_look(bg, bch, &cfg, cx);
+                            let mark = cfg.bookmark_notification_dot;
+                            let mentions = if mark { self.stores.read_states.mentions(bch) } else { 0 };
+                            let unread = mark && mentions == 0 && self.has_unread_or_mentions(bch);
                             let indep = cfg.bookmarks_independent;
                             Some(
                                 div()
@@ -1622,13 +1628,39 @@ impl Root {
                                     .gap(px(4.))
                                     .text_size(px(11.))
                                     .text_color(color("--text-default"))
+                                    // `BookmarkIcon`: the server's or the person's picture at 16px.
+                                    .child(
+                                        Self::channel_tab_picture(&look, 16., "--background-base-lower")
+                                            .debug_selector(move || format!("ct-bm-picture-{bch}")),
+                                    )
                                     .child(bm.name.clone())
-                                    .when(cfg.bookmark_notification_dot && mentions > 0, |row| {
+                                    .when(mentions > 0, |row| {
                                         row.child(
                                             div()
+                                                .debug_selector(move || format!("ct-bm-count-{bch}"))
+                                                .min_w(px(14.))
+                                                .px(px(4.))
+                                                .rounded(px(8.))
+                                                .flex()
+                                                .justify_center()
+                                                .bg(color("--status-danger"))
+                                                .text_size(px(10.))
+                                                .font_weight(FontWeight(700.))
+                                                .text_color(color("--white"))
+                                                .child(if mentions > 99 {
+                                                    "99+".to_owned()
+                                                } else {
+                                                    mentions.to_string()
+                                                }),
+                                        )
+                                    })
+                                    .when(unread, |row| {
+                                        row.child(
+                                            div()
+                                                .debug_selector(move || format!("ct-bm-unread-{bch}"))
                                                 .size(px(6.))
                                                 .rounded_full()
-                                                .bg(color("--status-danger")),
+                                                .bg(color("--text-strong")),
                                         )
                                     })
                                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -2129,6 +2161,46 @@ mod window_tests {
             assert!(tab.contains(&mark.center()));
             assert!(drawn(cx, dot).is_none(), "the count stands for the dot");
             assert_eq!(tab_bounds(cx, ELSEWHERE).size.width, px(24.));
+        });
+    }
+
+    #[test]
+    fn a_bookmark_shows_its_picture_and_what_is_unread() {
+        run(&[("showBookmarkBar", true)], |root, cx| {
+            STATE.with(|c| {
+                let bookmarks = &mut c.borrow_mut().bookmarks;
+                toggle_bookmark_channel(bookmarks, ELSEWHERE, Some(OTHER), "elsewhere".to_owned());
+                toggle_bookmark_channel(bookmarks, DM, None, "A Friend".to_owned());
+            });
+            root.update(cx, |_, cx| cx.notify());
+            cx.run_until_parked();
+            for channel in [ELSEWHERE, DM] {
+                let picture = drawn(cx, format!("ct-bm-picture-{channel}")).expect("the picture");
+                assert_eq!((picture.size.width, picture.size.height), (px(16.), px(16.)));
+            }
+            let dot = format!("ct-bm-unread-{ELSEWHERE}");
+            let count = format!("ct-bm-count-{ELSEWHERE}");
+            assert!(drawn(cx, dot.clone()).is_none() && drawn(cx, count.clone()).is_none());
+
+            let arrive = |cx: &mut VisualTestContext, id: Id, mentions: Value| {
+                let message = json!({
+                    "id": id.to_string(), "channel_id": ELSEWHERE.to_string(),
+                    "guild_id": OTHER.to_string(), "type": 0, "content": "hi",
+                    "timestamp": "2026-01-01T00:00:00Z",
+                    "author": {"id": FRIEND.to_string(), "username": "friend"},
+                    "member": {"roles": []}, "mentions": mentions,
+                });
+                root.update(cx, |root, cx| {
+                    root.stores.dispatch("MESSAGE_CREATE", &message);
+                    cx.notify();
+                });
+                cx.run_until_parked();
+            };
+            arrive(cx, 1 << 60, json!([]));
+            assert!(drawn(cx, dot.clone()).is_some() && drawn(cx, count.clone()).is_none());
+            arrive(cx, (1 << 60) + 1, json!([{"id": ME.to_string(), "username": "me"}]));
+            assert!(drawn(cx, dot).is_none(), "the count stands for the dot");
+            assert!(drawn(cx, count).is_some());
         });
     }
 
