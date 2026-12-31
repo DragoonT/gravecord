@@ -341,6 +341,13 @@ fn sticky_sticker_clicks_only_change_sticker_preferences() {
             let header = cx
                 .debug_bounds("sticker-sticky-heading")
                 .expect("sticker header");
+            // It hides what scrolls under it, up to the scroll bar.
+            let list = root.read_with(cx, |root, _| {
+                let picker = root.sticker_ui.picker.as_ref().expect("the stickers");
+                picker.list.viewport_bounds()
+            });
+            assert_eq!(header.top(), list.top() - px(1.));
+            assert_eq!(header.right(), list.right() - px(8.));
             if closed {
                 cx.simulate_mouse_move(
                     point(header.left() + px(44.), header.bottom() + px(42.)),

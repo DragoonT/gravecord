@@ -3157,7 +3157,10 @@ impl Root {
             .children(sticky.map(|section| {
                 div()
                     .absolute()
-                    .top_0()
+                    // A pixel over the list's edge, which a scaled display can round to the row above.
+                    .top(px(-1.))
+                    .pt(px(1.))
+                    .bg(super::settings::client_theme::solid("--background-surface-high"))
                     .left_0()
                     .right(px(8.))
                     .block_mouse_except_scroll()
